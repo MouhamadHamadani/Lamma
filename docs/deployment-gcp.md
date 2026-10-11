@@ -19,6 +19,7 @@ allowed). The sudoers rule `/etc/sudoers.d/lamma-fpm` allows only that one comma
 
 ## GCP specifics
 - **Firewall:** the instance needs the network tags `http-server` and `https-server` (or a VPC rule for tcp:80,443). Never open 8080, 3306 or 6379.
+- **Cert renewal:** webroot certs need `/etc/letsencrypt/renewal-hooks/deploy/reload-apache.sh` (`systemctl reload apache2`).
 - **Static IP:** an ephemeral external IP changes on stop/start, which breaks DNS and an sslip.io name.
   `gcloud compute addresses create <name> --region=<region> --addresses=<current-ip>` promotes it.
 - **OS Login:** off on this VM (`enable-oslogin` unset). If enabled, `~/.ssh/authorized_keys` is ignored for OS Login users: add the CI key
