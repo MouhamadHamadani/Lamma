@@ -86,6 +86,12 @@ main() {
     say "Caching config, routes, views and events"
     "$php" artisan optimize
 
+    # opcache does not re-check files (validate_timestamps=0), so reload PHP-FPM to pick up the new code (docs/deployment-gcp.md).
+    if sudo -n -l /usr/bin/systemctl reload "${FPM_SERVICE:-php8.4-fpm}" >/dev/null 2>&1; then
+        say "Reloading PHP-FPM"
+        sudo -n /usr/bin/systemctl reload "${FPM_SERVICE:-php8.4-fpm}"
+    fi
+
     say "Restarting queue workers and Reverb (Supervisor starts them again)"
     "$php" artisan queue:restart
     "$php" artisan reverb:restart
