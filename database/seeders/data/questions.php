@@ -5,7 +5,8 @@
  *
  * Each question is [difficulty, arabic, english, [the correct option, then three wrong ones]]. An option is "arabic|english", or one string
  * when both languages read the same (numbers, symbols, Latin words). The seeder shuffles where the right answer sits; the order here does not matter.
- * Per category: 20 easy, 20 medium and 10 hard, so any category on any difficulty has far more than a 10-question game needs.
+ * This file holds the first 50 per original category (20 easy, 20 medium, 10 hard); data/questions/<slug>.php adds the rest, and the targets per
+ * category and subcategory are in config/lamma.php ("content"), checked by `php artisan lamma:questions-report`.
  *
  * Rules for new questions: natural Modern Standard Arabic and natural English (not word for word); one clearly correct answer and three
  * plausible wrong ones; nothing that goes out of date (office holders, "latest", records); nothing politically or religiously divisive;
@@ -21,6 +22,21 @@ return [
         'food-drink' => ['ar' => 'طعام وشراب', 'en' => 'Food & Drink', 'icon' => '🍽️'],
         'animals-nature' => ['ar' => 'حيوانات وطبيعة', 'en' => 'Animals & Nature', 'icon' => '🦁'],
         'arab-world' => ['ar' => 'العالم العربي', 'en' => 'The Arab World', 'icon' => '🧭'],
+
+        // Subcategories (a question file per slug in questions/): they sit under a top-level category above.
+        'football' => ['ar' => 'كرة القدم', 'en' => 'Football', 'icon' => '⚽', 'parent' => 'sports'],
+        'basketball' => ['ar' => 'كرة السلة', 'en' => 'Basketball', 'icon' => '🏀', 'parent' => 'sports'],
+        'rugby' => ['ar' => 'الرغبي', 'en' => 'Rugby', 'icon' => '🏉', 'parent' => 'sports'],
+        'tennis' => ['ar' => 'التنس', 'en' => 'Tennis', 'icon' => '🎾', 'parent' => 'sports'],
+        'motorsport' => ['ar' => 'رياضة المحركات', 'en' => 'Motorsport', 'icon' => '🏎️', 'parent' => 'sports'],
+        'olympics' => ['ar' => 'الألعاب الأولمبية', 'en' => 'Olympics', 'icon' => '🏅', 'parent' => 'sports'],
+        'combat-sports' => ['ar' => 'الرياضات القتالية', 'en' => 'Combat sports', 'icon' => '🥊', 'parent' => 'sports'],
+        'everyday-life' => ['ar' => 'الحياة اليومية', 'en' => 'Everyday Life', 'icon' => '☕', 'parent' => 'general-knowledge'],
+        'words-language' => ['ar' => 'كلمات ولغة', 'en' => 'Words & Language', 'icon' => '📖', 'parent' => 'general-knowledge'],
+        'inventions' => ['ar' => 'اختراعات وتكنولوجيا', 'en' => 'Inventions & Technology', 'icon' => '⚙️', 'parent' => 'general-knowledge'],
+        'human-body' => ['ar' => 'جسم الإنسان', 'en' => 'The Human Body', 'icon' => '🫀', 'parent' => 'general-knowledge'],
+        'landmarks' => ['ar' => 'معالم شهيرة', 'en' => 'Famous Landmarks', 'icon' => '🗽', 'parent' => 'general-knowledge'],
+        'arts-music' => ['ar' => 'فنون وموسيقى', 'en' => 'Arts & Music', 'icon' => '🎵', 'parent' => 'general-knowledge'],
     ],
 
     'questions' => [

@@ -47,6 +47,18 @@ return [
             'report' => false,
         ],
 
+        // Players' selfies (App\Game\PlayerPhoto): rooms/{room_id}/{ulid}.webp, served through the same public/storage link as the public disk.
+        // Kept in its own folder so file backups can leave it out and `lamma:prune` can sweep it. There is no listing route; the names are random.
+        'player_photos' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/player-photos'),
+            // Relative on purpose: a phone that opened the site by its LAN address (not APP_URL's) must still load the photos from the same host.
+            'url' => '/storage/player-photos',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

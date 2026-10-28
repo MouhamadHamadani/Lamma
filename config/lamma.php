@@ -13,10 +13,32 @@ return [
     // Join attempts per IP per minute (stops room-code guessing).
     'join_attempts_per_minute' => 10,
 
+    // Player selfies (App\Game\PlayerPhoto) are kept this many hours after their room finished, then `lamma:prune` deletes the files. Uploads allowed
+    // per player and per IP per minute (a family on one Wi-Fi shares an address, so that limit is wider).
+    'photo_retention_hours' => (int) env('LAMMA_PHOTO_RETENTION_HOURS', 24),
+    'photo_uploads_per_minute' => 6,
+    'photo_uploads_per_ip_per_minute' => 30,
+
     // `php artisan lamma:prune` (scheduled daily) leaves a timestamp here every time it runs, and `lamma:doctor` fails when it is older than
     // scheduler_max_hours: the sign that the `schedule:run` cron line is missing.
     'heartbeat_key' => 'lamma.scheduler.last_run',
     'scheduler_max_hours' => 26,
+
+    // How many playable questions (active, in Arabic and English) a category needs, so no game on any difficulty runs out. A subcategory needs
+    // `total` questions with at least `each` on every difficulty; a top-level category WITHOUT subcategories needs its own (larger) numbers. A
+    // top-level category that has subcategories has no minimum of its own (its direct questions are a bonus). `lamma:questions-report` flags
+    // anything under these, `lamma:doctor` fails under them and warns within `warn_margin` of them.
+    'content' => [
+        'subcategory' => ['total' => 40, 'each' => 10],
+        'category' => ['total' => 80, 'each' => 20],
+        'warn_margin' => 3,
+    ],
+
+    // Google Analytics (GA4). Off unless GOOGLE_ANALYTICS_ID is a measurement ID like G-ABC123DEF4 AND the app runs in production (App\Support\Analytics).
+    // Nothing is sent before the visitor accepts the notice, and no names, codes or accounts are ever sent: see CLAUDE.md and docs/deployment.md.
+    'analytics' => [
+        'id' => env('GOOGLE_ANALYTICS_ID'),
+    ],
 
     // Brand and sound files that are still PLACEHOLDERS: path under public/ => sha256 of the placeholder (SVG with LF line endings, see
     // App\Support\BrandFiles). The official files replace them under the same names; until they do, `lamma:doctor` warns. When you

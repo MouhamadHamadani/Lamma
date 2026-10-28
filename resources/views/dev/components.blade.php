@@ -5,7 +5,7 @@
         $planets = [['Venus', 'الزهرة'], ['Mars', 'المريخ'], ['Jupiter', 'المشتري'], ['Saturn', 'زحل']];
         $endsAt = now()->addSeconds(12);
         $endsSoon = now()->addSeconds(4);
-        $icons = ['check', 'x', 'lock', 'arrow-right', 'menu', 'play', 'monitor', 'phone', 'trophy', 'chart', 'sliders', 'clock', 'arrows-v', 'globe', 'flask', 'ball', 'landmark', 'film', 'utensils', 'bulb', 'leaf', 'compass', 'sparkles', 'home', 'chevron-down', 'logout', 'user', 'trash', 'copy', 'plus', 'refresh', 'qr', 'key'];
+        $icons = ['check', 'x', 'lock', 'arrow-right', 'menu', 'play', 'monitor', 'phone', 'trophy', 'chart', 'sliders', 'clock', 'arrows-v', 'globe', 'flask', 'ball', 'landmark', 'film', 'utensils', 'bulb', 'leaf', 'compass', 'sparkles', 'home', 'chevron-down', 'logout', 'user', 'trash', 'copy', 'plus', 'refresh', 'qr', 'key', 'camera'];
     @endphp
 
     <main class="mx-auto max-w-[1600px] space-y-20 p-8">
@@ -15,8 +15,9 @@
             @php
                 app()->setLocale($loc);
                 $ar = $loc === 'ar';
+                $samplePhoto = 'data:image/svg+xml;utf8,'.rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="gold"/><circle cx="32" cy="26" r="11" fill="midnightblue"/><path d="M10 64c2-16 12-22 22-22s20 6 22 22z" fill="tomato"/></svg>');
                 $players = [
-                    ['nickname' => $ar ? 'سارة' : 'Sara', 'locale' => $loc, 'is_ready' => true],
+                    ['nickname' => $ar ? 'سارة' : 'Sara', 'locale' => $loc, 'is_ready' => true, 'avatar_url' => $samplePhoto],
                     ['nickname' => $ar ? 'علي' : 'Ali', 'locale' => 'ar', 'is_ready' => true],
                     ['nickname' => $ar ? 'مايا' : 'Maya', 'locale' => 'en', 'is_ready' => false],
                 ];
@@ -154,6 +155,14 @@
                 </div>
 
                 <div class="space-y-4">
+                    <h3 class="font-display text-2xl font-bold">Analytics notice (shown only when analytics is on) · cookie settings link</h3>
+                    <div class="max-w-md space-y-3">
+                        <x-lamma.consent-banner preview />
+                        <x-lamma.cookie-settings preview />
+                    </div>
+                </div>
+
+                <div class="space-y-4">
                     <h3 class="font-display text-2xl font-bold">Sound toggle · off by default, light and on navy</h3>
                     <div class="flex items-center gap-6">
                         <x-lamma.sound-toggle />
@@ -169,6 +178,12 @@
                         @endforeach
                         <x-lamma.avatar name="Sara" :color="0" checked />
                         <x-lamma.avatar name="Maya" :color="2" class="opacity-40" />
+                        {{-- A selfie (any size, same navy ring), and the fallbacks: a photo that fails to load shows the initial. --}}
+                        @foreach ([36, 72, 120] as $size)
+                            <x-lamma.avatar :name="$players[0]['nickname']" :size="$size" :photo="$samplePhoto" data-test="avatar-photo" />
+                        @endforeach
+                        <x-lamma.avatar :name="$players[2]['nickname']" :color="1" :size="72" photo="/not-a-photo.webp" data-test="avatar-broken-photo" />
+                        <x-lamma.avatar :name="$players[0]['nickname']" :size="48" :photo="$samplePhoto" checked />
                         <x-lamma.status-pill ready />
                         <x-lamma.status-pill />
                     </div>
@@ -187,6 +202,13 @@
                 </div>
 
                 <div class="space-y-4">
+                    <h3 class="font-display text-2xl font-bold">Selfie step · live camera only (no file picker) · outside a room it shows the start state</h3>
+                    <div class="max-w-sm rounded-card border-2 border-line bg-white px-4 py-5">
+                        <x-lamma.selfie />
+                    </div>
+                </div>
+
+                <div class="space-y-4">
                     <h3 class="font-display text-2xl font-bold">Segmented · category toggle</h3>
                     <div class="grid max-w-3xl grid-cols-2 gap-6">
                         <x-lamma.segmented label="Number of questions" :options="[5 => '5', 10 => '10', 15 => '15', 20 => '20']" :selected="10" />
@@ -196,6 +218,19 @@
                         @foreach ($categories as $n => $category)
                             <x-lamma.category-toggle :category="$category" :selected="$n < 2" />
                         @endforeach
+                    </div>
+
+                    <h3 class="pt-4 font-display text-2xl font-bold">Category with subcategories · off, partial, all · subcategory chips</h3>
+                    <div class="grid max-w-3xl grid-cols-3 gap-3">
+                        <x-lamma.category-toggle :category="$categories[2]" state="off" :expand="['type' => 'button']" />
+                        <x-lamma.category-toggle :category="$categories[2]" state="partial" :subtitle="$ar ? '2 من 7' : '2 of 7'" :expand="['type' => 'button']" :expanded="true" />
+                        <x-lamma.category-toggle :category="$categories[2]" state="all" :expand="['type' => 'button']" />
+                    </div>
+                    <div class="flex max-w-3xl flex-wrap gap-2">
+                        <x-lamma.subcategory-chip :category="['slug' => 'football', 'name' => $ar ? 'كرة القدم' : 'Football']" tint="bg-tint-sun" :selected="true" />
+                        <x-lamma.subcategory-chip :category="['slug' => 'basketball', 'name' => $ar ? 'كرة السلة' : 'Basketball']" tint="bg-tint-sun" :selected="true" />
+                        <x-lamma.subcategory-chip :category="['slug' => 'tennis', 'name' => $ar ? 'التنس' : 'Tennis']" tint="bg-tint-sun" />
+                        <x-lamma.subcategory-chip :category="['slug' => 'olympics', 'name' => $ar ? 'الألعاب الأولمبية' : 'Olympics']" tint="bg-tint-sun" />
                     </div>
                 </div>
 

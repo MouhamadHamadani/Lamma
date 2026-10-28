@@ -15,12 +15,12 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DevSeeder;
 use Illuminate\Support\Facades\Blade;
 
-/** The shipped content file, as the seeder reads it. */
+/** The shipped content, as the seeder reads it: data/questions.php plus one file per category in data/questions/. */
 function contentData(): array
 {
     static $data;
 
-    return $data ??= require __DIR__.'/../../database/seeders/data/questions.php'; // no app yet when a dataset is built
+    return $data ??= ContentSeeder::data();
 }
 
 /** A question's two texts and its options as [ar, en] pairs (correct first), the way ContentSeeder splits them. */
@@ -40,14 +40,48 @@ describe('the content file', function () {
 
         expect($questions->count())->toBeGreaterThanOrEqual(200)
             ->and(count(contentData()['categories']))->toBeGreaterThanOrEqual(8)
-            ->and(array_keys(contentData()['questions']))->toEqual(array_keys(contentData()['categories']));
+            ->and(array_keys(contentData()['questions']))->toEqualCanonicalizing(array_keys(contentData()['categories']));
     });
 
-    it('keeps the 40/40/20 mix, roughly', function () {
+    it('keeps a healthy mix of difficulties', function () {
         $questions = collect(contentData()['questions'])->flatten(1);
         $share = fn (string $difficulty) => $questions->where(0, $difficulty)->count() / $questions->count();
 
-        expect($share('easy'))->toBeBetween(0.35, 0.45)->and($share('medium'))->toBeBetween(0.35, 0.45)->and($share('hard'))->toBeBetween(0.15, 0.25);
+        expect($share('easy'))->toBeBetween(0.25, 0.45)->and($share('medium'))->toBeBetween(0.25, 0.45)->and($share('hard'))->toBeBetween(0.15, 0.40);
+    });
+
+    it('has at least 1,200 questions', function () {
+        expect(collect(contentData()['questions'])->flatten(1)->count())->toBeGreaterThanOrEqual(1200);
+    });
+
+    it('has the subcategories of Sports and General Knowledge, each under its parent', function () {
+        $categories = contentData()['categories'];
+        $sub = fn (string $parent) => array_keys(array_filter($categories, fn (array $category) => ($category['parent'] ?? null) === $parent));
+
+        expect($sub('sports'))->toEqualCanonicalizing(['football', 'basketball', 'rugby', 'tennis', 'motorsport', 'olympics', 'combat-sports'])
+            ->and($sub('general-knowledge'))->toEqualCanonicalizing(['everyday-life', 'words-language', 'inventions', 'human-body', 'landmarks', 'arts-music']);
+        foreach ($categories as $slug => $category) {
+            if (isset($category['parent'])) {
+                expect($categories[$category['parent']] ?? null)->not->toBeNull("{$slug}: its parent exists")
+                    ->and($categories[$category['parent']]['parent'] ?? null)->toBeNull("{$slug}: its parent is top-level (one level only)");
+            }
+        }
+    });
+
+    it('meets the targets: a subcategory has 40 questions with 10 of each difficulty, a category without subcategories 80 with 20 of each', function () {
+        $categories = contentData()['categories'];
+        $hasChildren = collect($categories)->pluck('parent')->filter()->unique()->all();
+
+        foreach ($categories as $slug => $category) {
+            $questions = collect(contentData()['questions'][$slug] ?? []);
+            $target = isset($category['parent']) ? config('lamma.content.subcategory') : (in_array($slug, $hasChildren, true) ? null : config('lamma.content.category'));
+            $target ??= ['total' => 1, 'each' => 0]; // a parent keeps a handful of direct questions
+
+            expect($questions->count())->toBeGreaterThanOrEqual($target['total'], "{$slug} total");
+            foreach (['easy', 'medium', 'hard'] as $difficulty) {
+                expect($questions->where(0, $difficulty)->count())->toBeGreaterThanOrEqual($target['each'], "{$slug} {$difficulty}");
+            }
+        }
     });
 
     it('has at least 10 questions for every category and difficulty a host can choose', function (string $slug, string $difficulty) {
@@ -87,6 +121,29 @@ describe('the content file', function () {
         $normalise = fn (string $text) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', $text)));
         expect($questions->map(fn ($q) => $normalise($q[1]))->duplicates()->all())->toBe([])
             ->and($questions->map(fn ($q) => $normalise($q[2]))->duplicates()->all())->toBe([]);
+    });
+
+    it('has no garbled text: no word mixing Arabic and Latin letters, no Persian letters, no double spaces, no Arabic in English', function () {
+        foreach (contentData()['questions'] as $slug => $questions) {
+            foreach ($questions as $index => [, $ar, $en, $options]) {
+                $pairs = splitOptions($options);
+                $arabic = [$ar, ...array_column($pairs, 0)];
+                $english = [$en, ...array_column($pairs, 1)];
+
+                foreach ($arabic as $text) {
+                    foreach (preg_split('/[\s().,;:\[\]«»"\-\/–؟،]+/u', $text, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+                        expect(preg_match('/\p{Arabic}/u', $word) === 1 && preg_match('/[A-Za-z]/', $word) === 1)->toBeFalse("{$slug} #{$index}: mixed scripts in \"{$word}\" ({$text})");
+                    }
+                    expect(preg_match('/[\x{06CC}\x{06A9}\x{06C1}\x{06BE}]/u', $text))->toBe(0, "{$slug} #{$index}: a Persian letter in \"{$text}\"");
+                }
+                foreach ([...$arabic, ...$english] as $text) {
+                    expect(str_contains($text, '  '))->toBeFalse("{$slug} #{$index}: double space in \"{$text}\"");
+                }
+                foreach ($english as $text) {
+                    expect(preg_match('/\p{Arabic}/u', $text))->toBe(0, "{$slug} #{$index}: Arabic letters in \"{$text}\"");
+                }
+            }
+        }
     });
 
     it('uses Western digits only, like the rest of the app', function () {
@@ -176,7 +233,7 @@ describe('seeding the content', function () {
             ->and(Question::withTrashed()->find($removed->id)->trashed())->toBeTrue()
             ->and(Question::where('category_id', $science->id)->get()->map->getTranslation('text', 'en')->contains($lost->getTranslation('text', 'en')))->toBeTrue()
             ->and($custom->fresh())->not->toBeNull()
-            ->and(Question::where('category_id', $science->id)->count())->toBe(50);       // 50 shipped, one soft-deleted, one re-added, one custom
+            ->and(Question::where('category_id', $science->id)->count())->toBe(count(contentData()['questions']['science']));       // all shipped, one soft-deleted, one re-added, one custom
     });
 
     it('leaves every category on every difficulty with a full 10-question game', function () {
@@ -193,10 +250,11 @@ describe('seeding the content', function () {
         expect($pool->isEnough(new RoomSettings(categoryIds: Category::pluck('id')->all(), questionCount: 20)))->toBeTrue();
     });
 
-    it('seeds the 8 categories in order, active', function () {
+    it('seeds the top-level categories in order, active', function () {
         (new ContentSeeder)->run();
 
-        expect(Category::orderBy('sort_order')->pluck('slug')->all())->toBe(array_keys(contentData()['categories']))
+        $topLevel = array_keys(array_filter(contentData()['categories'], fn (array $category) => ! isset($category['parent'])));
+        expect(Category::topLevel()->orderBy('sort_order')->pluck('slug')->all())->toBe($topLevel)
             ->and(Category::where('is_active', false)->count())->toBe(0);
     });
 });

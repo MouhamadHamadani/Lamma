@@ -47,7 +47,7 @@
                     @if ($you) data-you aria-current="true" @endif data-rank="{{ $entry['rank'] }}"
                 >
                     <span class="w-5 text-center font-display text-xl font-extrabold" dir="ltr">{{ $entry['rank'] }}</span>
-                    <x-lamma.avatar :name="$entry['player']['nickname']" :color="$colors[$entry['player']['id']] ?? $index" :size="36" />
+                    <x-lamma.avatar :name="$entry['player']['nickname']" :color="$colors[$entry['player']['id']] ?? $index" :size="36" :photo="$entry['player']['avatar_url'] ?? null" />
                     <span class="grow truncate text-[17px] font-bold"><bdi dir="ltr">{{ $entry['player']['nickname'] }}</bdi>@if ($you) <span class="font-semibold text-ink-muted">{{ __('(you)') }}</span>@endif</span>
                     <span class="font-display text-xl font-extrabold" dir="ltr">{{ $entry['total'] }}</span>
                 </li>
@@ -85,5 +85,7 @@
 
         <p class="text-sm text-ink-subtle">{{ __("Stay here. If the host starts another round, you're in.") }}</p>
         <x-lamma.button :href="route('home')" variant="outline" class="w-full" data-test="leave-button">{{ __('Leave room') }}</x-lamma.button>
+
+        <x-lamma.consent-banner />
     </main>
 </div>

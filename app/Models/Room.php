@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RoomStatus;
+use App\Game\PlayerPhoto;
 use App\Game\RoomSettings;
 use Database\Factories\RoomFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -39,6 +41,9 @@ class Room extends Model
                 $room->settings = new RoomSettings;
             }
         });
+
+        // The players' rows go with the room (a database cascade, no model events), so their selfies are swept here.
+        static::deleting(fn (Room $room) => app(PlayerPhoto::class)->purgeFolder($room->id));
     }
 
     protected function casts(): array
@@ -78,6 +83,21 @@ class Room extends Model
         return $this->status === RoomStatus::Finished
             && $this->roomQuestions()->exists()
             && ! $this->roomQuestions()->whereNull('revealed_at')->exists();
+    }
+
+    /** Nicknames are unique in a room, ignoring case (a unique index backs this up). $exceptPlayerId lets a player keep their own name. */
+    public function hasNickname(string $nickname, ?int $exceptPlayerId = null): bool
+    {
+        return $this->players()
+            ->whereRaw('LOWER(nickname) = ?', [mb_strtolower($nickname)])
+            ->when($exceptPlayerId, fn ($query) => $query->whereKeyNot($exceptPlayerId))
+            ->exists();
+    }
+
+    /** @return HasOne<Room, $this> the finished room this one replaced after "Play again" (so this lobby is a rematch), if any */
+    public function previous(): HasOne
+    {
+        return $this->hasOne(self::class, 'next_room_id');
     }
 
     /** @return BelongsTo<Room, $this> */

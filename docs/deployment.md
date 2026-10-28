@@ -62,6 +62,11 @@ php -v && composer --version && node -v    # PHP 8.3.x, Composer 2.x, v22.x
 
 The PHP extensions are the ones `composer.json`'s dependencies ask for (`intl` for the admin panel, `zip`/`xml` for exports, `mbstring`, `curl`, `openssl`) plus `mysql` and `redis`.
 
+**Player selfies need two more, both already in the line above:** `php8.3-gd` built with **JPEG and WebP** support (Ubuntu's package is; every photo is decoded and
+re-encoded as a 256x256 WebP, which also strips all of its metadata) and `fileinfo` (part of `php8.3-common`, used to see what a file really is). No ImageMagick and no
+Intervention Image: GD is all that is used. `php artisan lamma:doctor` has a **Player photos** row that fails, naming what is missing, if GD or its WebP/JPEG support or
+fileinfo is absent, or the photo folder cannot be written. Check by hand with `php -r 'var_dump(gd_info()["WebP Support"], extension_loaded("fileinfo"));'` (both `bool(true)`).
+
 ## 3. The database
 
 ```bash
@@ -101,7 +106,7 @@ cp .env.production.example .env
 nano .env
 ```
 
-Fill in: `APP_URL` and `REVERB_HOST` (your domain), `DB_PASSWORD`, the `MAIL_*` values, and `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`
+Fill in: `APP_URL` and `REVERB_HOST` (your domain), `DB_PASSWORD`, the `MAIL_*` values, optionally `GOOGLE_ANALYTICS_ID` (section 17), and `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`
 (any random strings: `php -r 'echo bin2hex(random_bytes(16)),PHP_EOL;'`, three times). Leave `ADMIN_*` for section 9. Then:
 
 ```bash
@@ -157,7 +162,7 @@ cp deploy/cron/lamma /etc/cron.d/lamma && chmod 644 /etc/cron.d/lamma
 mkdir -p /var/backups/lamma && chown lamma:lamma /var/backups/lamma
 ```
 
-The cron file has two lines: the Laravel scheduler every minute (`php artisan schedule:run`, which runs `lamma:prune` daily and records the heartbeat that
+The cron file has two lines: the Laravel scheduler every minute (`php artisan schedule:run`, which runs `lamma:prune` hourly and records the heartbeat that
 `lamma:doctor` checks) and the nightly backup (section 12).
 
 ## 8. The first deploy
@@ -170,7 +175,7 @@ bash deploy/deploy.sh
 
 `deploy/deploy.sh` is the same script every later deploy uses. In order: maintenance page on (`php artisan down --render="errors::503" --retry=15`),
 `git pull --ff-only`, `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`,
-`php artisan db:seed --class=ContentSeeder --force` (adds the 400 shipped questions; it only ever adds what is missing), `storage:link` if missing,
+`php artisan db:seed --class=ContentSeeder --force` (adds the shipped questions, about 1,200, and the subcategories; it only ever adds what is missing), `storage:link` if missing,
 `php artisan optimize`, `queue:restart`, `reverb:restart`, maintenance page off (`php artisan up`), and finally `php artisan lamma:doctor`.
 It stops at the first error and brings the site back up. It is safe to run again.
 
@@ -257,6 +262,11 @@ tail /var/log/lamma-backup.log
 gunzip -c /var/backups/lamma/lamma-2026-01-31-0230.sql.gz | mysql -u lamma -p lamma
 ```
 
+**Player photos are not backed up, on purpose.** `backup.sh` dumps MySQL only. If you add any file-level backup or snapshot of the server's disk, **exclude
+`/var/www/lamma/storage/app/public/player-photos`** (for example `rsync -a --exclude 'storage/app/public/player-photos' ...`): the photos can be pictures of children, they are
+deleted 24 hours after their game (section 18), and a backup would keep them for as long as the backup lives. A restore brings back players without photos, which is fine: they
+show their initial. (Hetzner's server-level Backups copy the whole disk: that is a reason to keep the retention short.)
+
 The dumps live on the same server, so they do not survive losing it. Also keep **Hetzner Backups** on, and copy the folder somewhere else from time to time
 (`rsync -a /var/backups/lamma/ you@elsewhere:lamma-backups/`). Test a restore once.
 
@@ -295,6 +305,8 @@ Do this once everything is up and `lamma:doctor` has no fails. You need a laptop
 7. Forgot password with a real address: the email arrives (Arabic for an Arabic account), the link works.
 8. `https://lamma.example/does-not-exist` shows the Lamma 404 page; `/admin` asks for the admin login.
 9. Take the server down for a moment: `php artisan down --render="errors::503"` then `php artisan up`: the maintenance page shows in both languages.
+10. **Selfies:** with photos on (the default), join from a phone: the page has a "Take a selfie" step. It opens the front camera (the browser asks once), and the photo appears on
+    the host screen. The camera only works over **https**, which the live domain has. See section 18 and the player-photo part of `docs/manual-test-plan.md`.
 
 The full hand test is in `docs/manual-test-plan.md`.
 
@@ -309,6 +321,76 @@ The full hand test is in `docs/manual-test-plan.md`.
 | 419 "Page expired" for everyone | `SESSION_SECURE_COOKIE=true` needs https; check `APP_URL`; Redis running |
 | 502 Bad Gateway | `systemctl status php8.3-fpm`; the socket name in nginx matches `listen =` in the pool file |
 | A deploy hangs on maintenance mode | `php artisan up` |
-| Disk full | `df -h`; old logs in `storage/logs`; old dumps in `/var/backups/lamma` |
+| Disk full | `df -h`; old logs in `storage/logs`; old dumps in `/var/backups/lamma`; `storage/app/public/player-photos` (is `lamma:prune` running every hour? `lamma:doctor` Scheduler row) |
+| "We couldn't open the camera" on every phone | The site must be `https://` (a camera is not offered to http pages, except `localhost`); the phone's browser permission for the site; an in-app browser (Instagram, WhatsApp) often has no camera: open it in Safari or Chrome; no `Permissions-Policy` header may forbid `camera` |
+| Photos are not shown, only initials | `php artisan storage:link` (the `public/storage` link must exist: `lamma:doctor` Storage link row); `ls storage/app/public/player-photos/rooms`; the nginx `/storage/player-photos/` block |
+| `lamma:doctor` says **Player photos: FAIL** | `php8.3-gd` (with WebP) or `fileinfo` missing, or the folder is not writable by the `lamma` user: `apt install php8.3-gd php8.3-common`, `systemctl restart php8.3-fpm` |
 
 After changing `.env`, run `php artisan optimize` (config is cached) and `php artisan queue:restart && php artisan reverb:restart`.
+
+## 17. Google Analytics (optional)
+
+Lamma can count visits with Google Analytics 4. It is **off** until you give it a measurement ID, it only runs in production, and it is built to be private (players can be children and the
+pages carry room codes).
+
+**Switch it on**
+
+1. In Google Analytics create a property and a **web data stream** for `https://<your domain>`. Copy its **Measurement ID** (looks like `G-ABC123DEF4`).
+2. In `.env` on the server: `GOOGLE_ANALYTICS_ID=G-ABC123DEF4`, then `bash deploy/deploy.sh` (or `php artisan config:cache`).
+3. `php artisan lamma:doctor`: the *Google Analytics* row is a **warn** while the ID is empty and a **fail** if it is not in the `G-` + 10 letters or digits form.
+
+Leave it empty to run without analytics: no script, no notice, no cookie.
+
+**What it does and does not do**
+
+- **Consent first.** Consent Mode v2 starts with everything denied. The Google script is not even added to the page until a visitor taps **Accept** in the notice (shown on the landing page, the
+  join page and the phone results, never on the host screen or during a question). The choice is kept in the browser (`lamma_consent` in localStorage); **Cookie settings** in the landing footer and on
+  the join page reopens it. **Decline** loads nothing.
+- **No personal data.** Google Signals and ad personalization are off. A page is reported by its route pattern (`/host/:room`, `/play/:room`, `/join`), never with a room code, join code, token or
+  query string, with the route name as its title and only the *origin* of the referrer. Events carry only counts, slugs and language codes: never a nickname, e-mail, user id, guest token or code.
+- **Not on the admin.** `/admin` never loads it.
+- **Events** (GA4 > Reports > Engagement > Events): `room_created` (difficulty, question_count, categories_count), `subcategory_selected` (parent_category, subcategory: slugs), `game_started`
+  (player_count, question_count, difficulty, language), `player_joined` (language), `game_finished` (player_count, question_count, duration_seconds, rounded to 10 s), `play_again_clicked`,
+  `language_switched` (to), `sign_up`, `login`. Each fires once.
+
+**To do in the Google Analytics dashboard (Lamma cannot do these)**
+
+1. Create the property and the web data stream (above); copy the Measurement ID.
+2. Admin > Data collection and modification > **Data collection**: check that **Google signals data collection is OFF**, and leave **ads personalization** off.
+3. Admin > Data collection and modification > **Data retention**: set **Event data retention** to 2 months or 14 months, as you prefer (the default is 2 months).
+4. Admin > Data display > **Events**: mark the events you care about as **key events** (for example `game_started`, `game_finished`, `sign_up`).
+5. Admin > Data display > **Custom definitions**: to see an event parameter in reports (for example `difficulty` or `subcategory`) register it as a custom dimension (event scope). `player_count`
+   and `question_count` can be custom metrics.
+6. Check it works on a real phone with **Admin > DebugView** or **Reports > Realtime** (see section 16 of `docs/manual-test-plan.md`).
+
+If you ever add a Content-Security-Policy header, allow `https://www.googletagmanager.com` for scripts and `https://*.google-analytics.com` and `https://*.analytics.google.com` for connections.
+
+**Upgrade notes from before Phase 8**
+
+`deploy/deploy.sh` needs no change: `migrate --force` adds `question_seen` (what each player has already seen), a unique (room, question) index on `room_questions`, `categories.parent_id` and
+`questions.seed_key` (filled for the existing questions), and `ContentSeeder` then adds the 13 subcategories and the new questions without touching what exists. Games already in the database are
+safe: nothing is deleted or rewritten, the unique index refuses to be added (with a clear message, changing nothing) only if a room somehow has the same question twice, which the game never produces.
+
+## 18. Player photos (selfies)
+
+Phase 9. Besides a nickname a player can take a selfie with the phone's front camera. The host decides per room (On or Off when creating it, on by default). Photos belong to
+**one game**: they are never saved to a profile, never shown in My games, and every new game (also "Play again") asks again.
+
+- **Where they live:** the `player_photos` disk, `storage/app/public/player-photos/rooms/{room id}/{random id}.webp`, 256x256 WebP, about 5-15 KB each. They are served through the
+  existing `public/storage` link at `https://<domain>/storage/player-photos/...` (nginx block with no listing, `noindex`, `Cache-Control: private`). File names are random and never
+  contain a nickname; there is no page that lists them. `deploy.sh` already runs `storage:link`.
+- **How long:** `LAMMA_PHOTO_RETENTION_HOURS` in `.env` (24 by default, see `.env.production.example`). `lamma:prune` runs **every hour** and deletes the photos of rooms that
+  finished more than that long ago (a room the host closed too, so the results screen still shows them until then), of games nobody ended, and of lobbies nobody started (these at
+  once, when they are closed after 6 hours). A player who leaves or is removed, a host who presses "Remove photo", and an account that is deleted take their photos away
+  immediately. Folders of rooms that no longer exist are swept too. A picture taken on the join page and never used (the player left) sits in Livewire's temporary
+  folder (`storage/app/private/livewire-tmp`, never served); `lamma:prune` deletes those after the same retention time.
+- **Backups:** not included, on purpose (section 12). Keep them out of any file-level backup.
+- **What the server needs:** `php8.3-gd` with JPEG and WebP, and `fileinfo` (section 2). `lamma:doctor` checks them. Uploads are small (the phone sends a JPEG of at most 640x640, a
+  few hundred KB); the server refuses anything over 3 MB, anything that is not really a JPEG or WebP, and pictures over 12 megapixels. The nginx and PHP-FPM upload limits (8 MB)
+  are already enough.
+- **HTTPS is required for the camera.** Browsers only offer `getUserMedia` to https pages (and `localhost`). The live site is https. If you ever add a `Permissions-Policy`
+  header, it must contain `camera=(self)`; `camera=()` would switch the selfie step off.
+- **Privacy:** the join page tells the player "Your photo is shown on the host screen and deleted after the game". Photos are never written to the logs and never go to Google
+  Analytics. The admin panel's room page has a **Players** tab with every player's thumbnail and a **Remove photo** action, for moderation only.
+- **Upgrade from before Phase 9:** `deploy.sh` needs no change. `migrate --force` adds `avatar_path` and `avatar_updated_at` to `room_players`; rooms created earlier have photos on
+  by default (nobody has a photo in them). `crontab`/`/etc/cron.d/lamma` needs no change either (the scheduler already runs every minute; `lamma:prune` became hourly in code).

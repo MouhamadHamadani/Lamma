@@ -4,15 +4,16 @@ namespace App\Livewire\Host;
 
 use App\Enums\HostScreenLocale;
 use App\Enums\RoomStatus;
+use App\Game\CategorySelection;
 use App\Game\GameEngine;
 use App\Game\GameStartException;
 use App\Game\PlayerIdentity;
 use App\Game\RoomManager;
 use App\Game\RoomPresence;
 use App\Game\RoomRoster;
-use App\Models\Category;
 use App\Models\Room;
 use App\Models\RoomPlayer;
+use App\Support\Analytics;
 use App\Support\QrCode;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -75,6 +76,7 @@ class HostLobby extends Component
             "{$channel},PlayerJoined" => 'playerJoined',
             "{$channel},PlayerLeft" => 'playerLeft',
             "{$channel},PlayerReadyChanged" => '$refresh',
+            "{$channel},PlayerUpdated" => '$refresh',
         ];
     }
 
@@ -149,6 +151,14 @@ class HostLobby extends Component
         $roster->remove($this->room, $identity->user() ?? abort(403), $playerId);
     }
 
+    /** Take down a photo that should not be on the screen. The player is back to their initial, and told. */
+    public function removePhoto(RoomRoster $roster, PlayerIdentity $identity, int $playerId): void
+    {
+        $this->authorize('host', $this->room);
+
+        $roster->removePhotoAsHost($this->room, $identity->user() ?? abort(403), $playerId);
+    }
+
     public function start(GameEngine $engine, PlayerIdentity $identity): void
     {
         $this->authorize('host', $this->room);
@@ -156,6 +166,13 @@ class HostLobby extends Component
         try {
             $engine->start($this->room, $identity->user() ?? abort(403));
             $this->startError = '';
+            $settings = $this->room->settings;
+            Analytics::dispatch($this, 'game_started', [
+                'player_count' => $this->room->players()->count(),
+                'question_count' => $settings->questionCount,
+                'difficulty' => $settings->difficulty->value ?? 'mixed',
+                'language' => $settings->hostScreenLocale->value,
+            ]);
         } catch (GameStartException $e) {
             $this->startError = $e->getMessage();
         }
@@ -203,7 +220,7 @@ class HostLobby extends Component
             'canStart' => $canStart,
             'inLobby' => $inLobby,
             'both' => $settings->hostScreenLocale === HostScreenLocale::Both,
-            'categoryNames' => Category::whereIn('id', $settings->categoryIds)->orderBy('sort_order')->orderBy('id')->get()->pluck('name'),
+            'categoryLabel' => CategorySelection::label($settings->categoryIds),
             'joinUrl' => $joinUrl,
             'joinAddress' => preg_replace('#^https?://#', '', route('join')),
             'qr' => QrCode::svg($joinUrl),
