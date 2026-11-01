@@ -1,4 +1,4 @@
-{{-- Phone countdown bar. Same props and behaviour as <x-lamma.timer-ring>. --}}
+{{-- Phone countdown bar. Same props and behaviour as <x-lamma.timer-ring> (including wire:ignore, for the same reason). --}}
 @props(['endsAt', 'seconds' => 20])
 @php
     $end = \Illuminate\Support\Carbon::parse($endsAt)->getTimestampMs();
@@ -7,7 +7,7 @@
     $secs = (int) ceil($left / 1000);
 @endphp
 <div
-    x-data="lammaTimer({{ $end }}, {{ $now }}, {{ $seconds }}, {{ Js::from(__(':seconds seconds left')) }}, true)"
+    wire:ignore x-data="lammaTimer({{ $end }}, {{ $now }}, {{ $seconds }}, {{ Js::from(__(':seconds seconds left')) }}, true)"
     role="timer" dir="ltr"
     {{ $attributes->class('flex items-center gap-3') }}
 >
@@ -16,7 +16,7 @@
             class="h-full {{ $secs <= 5 ? 'bg-coral' : 'bg-sun' }}"
             style="width: {{ round(min(1, $left / ($seconds * 1000)) * 100, 1) }}%"
             x-bind:style="{ width: `${frac * 100}%` }"
-            x-bind:class="{ 'bg-coral': secs <= 5, 'bg-sun': secs > 5 }"
+            x-bind:class="{ 'bg-coral': secs <= 5, 'bg-sun': secs > 5, 'motion-safe:animate-bar-pulse': secs <= 5 && secs > 0 }"
         ></div>
     </div>
     <span
