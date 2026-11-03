@@ -2,10 +2,13 @@
 
 use App\Enums\Difficulty;
 use App\Enums\RoomStatus;
+use App\Game\CategoryVote;
 use App\Game\GameEngine;
 use App\Game\PlayerPhoto;
 use App\Game\RoomSettings;
+use App\Game\Transition;
 use App\Models\Category;
+use App\Models\CategoryVoteRound;
 use App\Models\PlayerAnswer;
 use App\Models\Question;
 use App\Models\Room;
@@ -109,6 +112,89 @@ function gameRoom(int $players = 2, int $questions = 3, array $settings = [], ?U
     RoomPlayer::factory()->for($room)->count($players)->create(['is_ready' => true, 'left_at' => null]);
 
     return $room;
+}
+
+/**
+ * A Vote-mode lobby ready to start: $categories (or $pool new top-level categories with $perCategory playable questions each) as the pool, the first
+ * one as the first category, a game of $questions voting every $every, and $players connected players who have tapped Ready.
+ *
+ * @param  list<Category>  $categories
+ */
+function voteRoom(int $players = 2, int $questions = 20, int $every = 5, int $pool = 3, int $perCategory = 12, array $categories = [], array $settings = [], ?User $host = null): Room
+{
+    $categories = $categories ?: collect(range(1, $pool))->map(fn () => categoryWithQuestions($perCategory))->all();
+
+    $room = Room::factory()->vote($every)->create([
+        ...($host ? ['host_id' => $host->id] : []),
+        'first_category_id' => $categories[0]->id,
+        'settings' => new RoomSettings(...['questionCount' => $questions, 'secondsPerQuestion' => 20, ...$settings]),
+    ]);
+    $room->pool()->attach(collect($categories)->pluck('id')->all());
+    RoomPlayer::factory()->for($room)->count($players)->create(['is_ready' => true, 'left_at' => null]);
+
+    return $room;
+}
+
+function votes(): CategoryVote
+{
+    return app(CategoryVote::class);
+}
+
+/**
+ * Play a Vote-mode room (starting it if it is still a lobby) through to its next vote: every open question is revealed and moved on at once,
+ * nobody answering. Returns the open vote round.
+ */
+function playToVote(Room $room): CategoryVoteRound
+{
+    $engine = app(GameEngine::class);
+    if ($room->fresh()->status === RoomStatus::Lobby) {
+        startGame($room);
+    }
+
+    for ($guard = 0; $guard < 30; $guard++) {
+        $question = $room->fresh()->currentQuestion();
+        $engine->reveal($room, $question->position, force: true);
+        if (($vote = votes()->openRound($room->fresh())) !== null) {
+            return $vote;
+        }
+        if ($engine->advance($room, $question->position, force: true) === Transition::Voting) {
+            return votes()->openRound($room->fresh());
+        }
+    }
+
+    throw new RuntimeException('The game never reached a vote.');
+}
+
+/**
+ * Play a Vote-mode room (starting it if it is still a lobby) to its end, nobody answering. At each vote $onVote($round) may cast votes; then the host
+ * skips the rest of the vote. Returns the finished room.
+ */
+function finishVoteGame(Room $room, ?Closure $onVote = null): Room
+{
+    $engine = app(GameEngine::class);
+    if ($room->fresh()->status === RoomStatus::Lobby) {
+        startGame($room);
+    }
+
+    for ($guard = 0; $guard < 100 && $room->fresh()->status === RoomStatus::Playing; $guard++) {
+        $question = $room->fresh()->currentQuestion();
+        $engine->reveal($room, $question->position, force: true);
+        if (($vote = votes()->openRound($room->fresh())) !== null) {
+            $onVote?->__invoke($vote);
+            $engine->closeVote($room, $vote->round, force: true);
+        }
+        $engine->advance($room, $question->position, force: true);
+    }
+
+    return $room->fresh();
+}
+
+/** The top-level category a room question belongs to (its own category, or the parent of its subcategory). */
+function topCategoryOf(RoomQuestion $roomQuestion): int
+{
+    $category = $roomQuestion->question()->with('category')->first()->category;
+
+    return $category->parent_id ?? $category->id;
 }
 
 /** Start the room's game as its host and return question 1 (open). The 3 · 2 · 1 · Go! countdown is skipped: question 1 opens right now. */
