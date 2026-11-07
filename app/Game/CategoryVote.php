@@ -23,12 +23,15 @@ class CategoryVote
     /** How many categories one vote offers at most. */
     public const OPTIONS = 3;
 
+    /** What the host's "+10 s" adds to a vote, once per round. */
+    public const EXTEND_SECONDS = 10;
+
     public function __construct(private readonly QuestionPool $pool, private readonly QuestionPicker $picker) {}
 
     /** How long a vote stays open (lamma.vote_seconds). */
     public static function seconds(): int
     {
-        return (int) config('lamma.vote_seconds', 10);
+        return (int) config('lamma.vote_seconds', 15);
     }
 
     /** How long the result stays on screen before the next question (lamma.vote_result_seconds). */
@@ -227,7 +230,7 @@ class CategoryVote
                 'room_id' => $room->id, 'category_id' => $categoryId, 'needed' => $count, 'found' => $questions->count(),
             ]);
             $taken = [...$have, ...$questions->map(fn (Question $question) => $question->id)->all()];
-            $questions = $questions->concat($this->picker->pickFrom($room, $others, $count - $questions->count(), $taken));
+            $questions = $this->picker->inPlayOrder($room, $questions->concat($this->picker->pickFrom($room, $others, $count - $questions->count(), $taken)));
         }
 
         $position = (int) $room->roomQuestions()->reorder()->max('position');
@@ -235,8 +238,8 @@ class CategoryVote
             $room->roomQuestions()->create([
                 'question_id' => $question->id,
                 'position' => $position + $index + 1,
-                // Shuffled once, here, like a Classic game's: every screen shows the same A, B, C, D.
-                'option_order' => $question->options->pluck('id')->shuffle()->values()->all(),
+                // Fixed once, here, like a Classic game's: every screen shows the same A, B, C, D.
+                'option_order' => $question->newOptionOrder(),
             ]);
         }
 

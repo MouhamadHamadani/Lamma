@@ -20,7 +20,7 @@ final class RoomSettings implements Arrayable, Castable
     public const QUESTION_COUNTS = [5, 10, 15, 20];
 
     /** Seconds per question the host can pick. */
-    public const SECONDS_PER_QUESTION = [10, 20, 30];
+    public const SECONDS_PER_QUESTION = [10, 15, 20, 30];
 
     /**
      * @param  list<int>  $categoryIds
@@ -28,10 +28,11 @@ final class RoomSettings implements Arrayable, Castable
     public function __construct(
         public array $categoryIds = [],
         public int $questionCount = 10,
-        public int $secondsPerQuestion = 20,
+        public int $secondsPerQuestion = 15,
         public ?Difficulty $difficulty = null,
         public HostScreenLocale $hostScreenLocale = HostScreenLocale::Both,
         public bool $showPhotos = true,
+        public bool $doubleFinal = true,
     ) {}
 
     /**
@@ -50,6 +51,7 @@ final class RoomSettings implements Arrayable, Castable
             difficulty: Difficulty::tryFrom((string) ($data['difficulty'] ?? '')),
             hostScreenLocale: HostScreenLocale::tryFrom((string) ($data['host_screen_locale'] ?? '')) ?? $defaults->hostScreenLocale,
             showPhotos: isset($data['show_photos']) ? (filter_var($data['show_photos'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $defaults->showPhotos) : $defaults->showPhotos,
+            doubleFinal: isset($data['double_final']) ? (filter_var($data['double_final'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $defaults->doubleFinal) : $defaults->doubleFinal,
         );
     }
 
@@ -65,6 +67,7 @@ final class RoomSettings implements Arrayable, Castable
             'difficulty' => $this->difficulty?->value,
             'host_screen_locale' => $this->hostScreenLocale->value,
             'show_photos' => $this->showPhotos,
+            'double_final' => $this->doubleFinal,
         ];
     }
 

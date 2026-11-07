@@ -63,7 +63,7 @@ The brand look is a thick navy outline (3px) with a hard offset shadow and no bl
 - **On navy surfaces:** the shadow colour is `navy-900`. The one exception is the "Host a game" / sun CTA on the landing page's navy band, which gets a **coral** shadow.
 - **Press state:** `sticker-press` moves the element 2px right and down and shrinks the shadow to 1px, over 120ms.
 - **Don't use it on:** plain cards, inputs or chips. Those use a 2px `line` border, no shadow.
-- **Playful tilt:** some sticker elements are rotated −4° to +4° (room-code letters, the "+100" chip, the locked answer card, the rank tile). Keep the tilt. It's static, so it doesn't need to change under reduced motion.
+- **Playful tilt:** some sticker elements are rotated −4° to +4° (room-code letters, the "+N" chip, the locked answer card, the rank tile). Keep the tilt. It's static, so it doesn't need to change under reduced motion.
 
 ---
 
@@ -110,7 +110,7 @@ Routes and Livewire components follow the Knowledge Base. Host components are de
 
 - **Create room**
   - Categories are multi-select, and at least one is required: show an inline error under the grid and disable "Create room" until one is picked.
-  - Defaults: 10 questions, 20 s, Mixed difficulty, Both languages.
+  - Defaults: 10 questions, 15 s, Mixed difficulty, Both languages, double points on the last question.
   - The summary card updates live.
 - **Lobby**
   - The player list updates live from the presence channel. New rows fade and slide in over 200ms.
@@ -157,7 +157,7 @@ Routes and Livewire components follow the Knowledge Base. Host components are de
   - Three dots pulse: 1.2s loop, staggered 150ms.
   - Shows "2 of 3 answered", and the timer keeps running.
 - **Reveal – correct**
-  - Full teal background, a cream check circle, **Correct!** and a sun "+100" chip.
+  - Full teal background, a cream check circle, **Correct!** and a sun "+N" chip, with "100 + 65 speed" under it (section 11).
   - Shows the player's rank and total, plus a card with the correct answer.
 - **Reveal – wrong (not drawn; build it like this)**
   - Keep the **cream** background, not red.
@@ -202,8 +202,8 @@ Routes and Livewire components follow the Knowledge Base. Host components are de
 | Question and answers (host) | `QuestionStarted` | Question fades up 12px, then tiles pop in (scale .9→1) staggered 60ms | 250ms ease-out |
 | Timer ring / bar | tick | Linear drain synced to `ends_at`. Under 5 s, the ring turns coral and the number pulses once per second | linear |
 | Reveal | `QuestionRevealed` | Wrong tiles fade to 35%, the correct tile pops to 1.04 then back to 1, the badge drops in | 300ms, spring-ish `cubic-bezier(.34,1.56,.64,1)` |
-| Scoreboard rows | `ScoreboardUpdated` | Rows re-order with FLIP, the "+100" counts up | 400ms ease-in-out |
-| "+100" chip (phone) | reveal | Scale 0→1 with a little overshoot | 350ms spring |
+| Scoreboard rows | `ScoreboardUpdated` | Rows re-order with FLIP, the "+N" counts up | 400ms ease-in-out |
+| "+N" chip (phone) | reveal | Scale 0→1 with a little overshoot | 350ms spring |
 | Podium bars | `GameFinished` | Bars grow from 0 in order 3 → 2 → 1, then the crown drops | 600ms each, 150ms stagger |
 | Waiting dots | answered | Opacity pulse | 1.2s loop |
 
@@ -216,7 +216,8 @@ Respect `prefers-reduced-motion`: replace movement with simple fades and don't p
 - Announce these in an `aria-live="polite"` region:
   - "Question 3 of 10"
   - "Answer locked in"
-  - "Correct, plus 100 points" or "Not quite, the answer was Mars"
+  - "Correct, plus 165 points" or "Not quite, the answer was Mars"
+  - "Double points" after the question and the answer on the last question, when it counts double
   - Lobby joins and leaves on the host
 - Announce the timer only at 10 s and 5 s, not every second.
 - Focus order follows reading order. Show a visible focus ring as a 3px `sun` outline with a 2px offset (`focus-visible` only).
@@ -225,10 +226,10 @@ Respect `prefers-reduced-motion`: replace movement with simple fades and don't p
 ## 9. Decisions baked into these designs (confirm or change)
 
 - **Accounts:** the host has an account; players join as guests with a nickname, and login is optional.
-- **Timer:** 10, 20 or 30 s per question, with 20 s the default.
-- **Scoring:** a flat +100 per correct answer. The UI already has room to show a speed bonus in the "+N" chip.
+- **Timer:** 10, 15, 20 or 30 s per question, with 15 s the default (Phase 12).
+- **Scoring:** 100 per correct answer plus a speed bonus of 0-100, and the last question counts double (Phase 12, section 11).
 - **Answers on phones:** full text on phones (with colour and shape).
-- **Host plays too:** no, the host only runs the big screen.
+- **Host plays too:** the big screen never plays; the host can join from their own phone like anyone (Phase 12).
 - **Difficulty:** Easy / Medium / Hard / Mixed.
 - **Not designed yet:**
   - Admin panel: keep the Filament defaults and set Filament's primary colour to coral and its font to IBM Plex Sans Arabic.
@@ -244,7 +245,7 @@ section 7. Look at them in the gallery (`/_components`, "Answers · vote") and i
 | Screen | Built from | What it shows |
 | --- | --- | --- |
 | Create room, Vote | host-2-create-room | A **Classic / Vote** `<x-lamma.segmented>` beside the title (so a Classic setup is as tall as before). Vote replaces the category grid with **First category** (one `<x-lamma.subcategory-chip>` per top-level category, single choice), **Categories to vote on** (`<x-lamma.category-toggle>` tiles, top-level only; the first one is on and locked) and **Vote every 3 / 5 / 10** (segmented). A missing step takes the hint's place in coral; a category that cannot fill a batch shows its count on its tile and in an error under the grid. The summary card says *Vote · N categories*, the first category and *Every N questions · M votes*. On a short laptop screen (`laptop-short`) the first-category chips, their label and Vote every share one line, so nothing scrolls at 1280x720. |
-| Host vote | host-4-question | The question title's place: **Choose the next category** (+ the Arabic line in Both), the timer ring (10 s; screen readers hear 5 s only). Three **upright answer tiles** (`<x-lamma.answer size="vote">`: colour + shape, name, Arabic name in Both, a third of the screen tall, three across) with a **count chip** on the top corner that pops when it changes. Footer: the players' avatars with a check once they voted, "N of M voted", **Skip vote**. The progress dots get a small upright marker after each batch (coral while that vote is on). |
+| Host vote | host-4-question | The question title's place: **Choose the next category** (+ the Arabic line in Both), the timer ring (15 s; screen readers hear 5 s only). Three **upright answer tiles** (`<x-lamma.answer size="vote">`: colour + shape, name, Arabic name in Both, a third of the screen tall, three across) with a **count chip** on the top corner that pops when it changes. Footer: the players' avatars with a check once they voted, "N of M voted", **+10 s** (once per vote, section 11) and **Skip vote**. The progress dots get a small upright marker after each batch (coral while that vote is on). |
 | Host result (3 s) | host-5-reveal | The winner keeps the correct-answer treatment (sticker-lg shadow, the ring, a drop-in badge that says **Winner**) and is enlarged to 105%; the others fade to 35%; mini avatars on each tile show who voted for it (a crowd becomes "+N"). Title: *The next category is*, or **Tie, picking randomly** / **Nobody voted, picking randomly** (+ Arabic). For a tie or no votes the highlight **hops** across the tied tiles (150 ms a hop, a soft tap each, about 1.2 s) before it lands on the winner with the reveal sound, a pop and a confetti burst. Under reduced motion it lands at once, without the hop. |
 | Phone vote | player-3-question | The timer bar, a card with **Choose the next category**, three stacked phone answer tiles in the player's own language. One tap locks the vote (the lock-in sound and the tap buzz), no confirm step. |
 | Phone voted | player-4-answered | *Vote locked in*, the chosen tile big and tilted (`state="locked"`), the pulsing dots, "Waiting for the others…", "N of M voted". Nothing about anyone else's vote. |
@@ -254,3 +255,43 @@ Motion: the tiles pop in staggered like answers (`pop-in`, 60 ms), the count chi
 every one of them is behind `motion-safe:` with a fade under reduced motion, and the hop is skipped. Sounds: the question-start chime when the vote opens, the reveal
 swoosh for the result, the soft answer tick on the host for each vote (no new sound names). Each cue is a `$store.sound.once` so a refresh does not replay it, and the
 timers and the result's hop are `wire:ignore`.
+
+## 11. Speed bonus, the double final question, and the host's phone (Phase 12, built without design files)
+
+Tension without new screens: everything below sits on an existing screen. Look at the chip in the gallery (`/_components`, next to the streak chip).
+
+| Where | What | Notes |
+| --- | --- | --- |
+| Phone reveal, correct | The real **+N** in the sun chip, and under it a small line **100 + 65 speed** (15px, bold, navy on teal). The numbers are isolated, so Arabic reads «100 + 65 للسرعة» from the right. | Wrong and time's up are unchanged: "+0", no line. An answer from before the speed bonus has no line. |
+| `<x-lamma.double-chip>` | The **x2** sticker: coral, navy text, 3px navy outline, `sticker-sm`, tilted -3°, `chip-pop` with a fade under reduced motion. `size` md (phone) / lg (host). The text is the same in every language, so Both needs no second line; a screen reader hears "Double points". | Only when the question counts double: the game's last question, with the setting on. |
+| Host question | The chip on the top corner of the timer ring. | It is outside the layout, so the last question fits exactly as the others do. |
+| Host reveal | The chip after "N of M got it right". | |
+| Phone question | The chip at the end of the category row in the question card. | |
+| Phone reveal, correct | Under the speed line: the chip + **final question**. | Wrong and time's up: nothing (+0 is +0). |
+| Create room | **Double points on the last question** On / Off, the last of the six settings (now three rows of two). On a short laptop screen the label sits beside its switch in 14px, so the row does not grow. The summary card has a **Last question** row: *Double points* / *Normal points*. | The settings' controls line up on the bottom edge of their row. In a Vote setup at `laptop-short` the summary rows are a little tighter, to make room for it. |
+| Create room, Vote | **Pick 4 or more so every vote has a real choice.** in the hint's place beside "Categories to vote on", when the pool has exactly 3. Muted, not coral: it is a hint, not a rule. | |
+| Host vote | **+10 s** beside **Skip vote**: a pill with a 2px `line` border, the display font, 44px tall, a soft tap. Gone once pressed. Both timers jump to the new deadline and the ring draws against the longer length. | Screen readers hear "Vote extended" on the host and on a phone that has not voted. |
+| Host lobby | **Want to play too? Join from your phone with this code.** under "Each player picks Arabic or English when they join.", with the phone icon. | |
+
+## 12. Question types: true/false, pictures, closest number, the fun fact (Phase 13, built without design files)
+
+Three kinds of question and two extras, all on the existing screens and components, in the motion language of section 7. A **picture question** is not a kind of its own: it is a
+multiple-choice or true/false question (or a number question) with a picture. Look at everything in the gallery (`/_components`, "Question types" and "Closest number").
+
+| Where | What | Notes |
+| --- | --- | --- |
+| Host question, true/false | An eyebrow **True or false?** (coral-700, + the Arabic line in Both) above the title, and **two big tiles** (`<x-lamma.answer :tall>`): A coral triangle **True** / «صحيح», B teal circle **False** / «خطأ», each about 26 dvh tall (130-260 px) with the words at 36-56 px. | True is always A and False always B, on every screen: the order is fixed when the question is drawn. The shape is still required. |
+| Host reveal, true/false | The right tile pops with the Correct badge, the other fades to 35%. Who picked what stands in the tile's **bottom corner** (up to 4 avatars and "+N"), under the words, where there is room. | A tall tile has more room than a normal one, so the avatars move out of the line of text. |
+| Host, a picture | The picture sits **beside the title, above the options**: a navy-outlined 4:3 frame (`<x-lamma.question-image>`), 23 dvh high (96-230 px), `object-contain`. The title and its Arabic line drop one size, and the tiles become **compact** (`<x-lamma.answer :compact>`, 11.5 dvh) with the smaller answer type, so nothing scrolls at 1280x720. On the reveal the picture shrinks to 14 dvh and the tiles to 10 dvh. | The alt text is the same for every question, **"Picture for this question"** (translated): it never describes the picture, so it can never give the answer away. A picture that fails to load takes its frame with it. |
+| Host question, closest number | No tiles. A dashed panel: a sun disc with a target icon, **Type your guess on your phone** (+Arabic in Both), "The closest guess wins a bonus.", the players' avatars (56 px, 40% until they guess, a teal check after) and **N of M guessed**. The footer keeps only Skip timer. | Nobody's number is ever on the big screen before the reveal. |
+| Host reveal, closest number | **The number line** (`<x-lamma.number-line>`): the guesses as avatars standing on a navy line, a pin whose neighbour is close one step higher, the closest with a sun ring, and the right number under the line in a teal chip with a check. Below it **the ranked guesses** (`<x-lamma.guess-list>`): place, avatar, name, a sun **Closest** badge (a tie shares it), the guess, **Off by N** or **Exact**, and **+points**. Then the fun fact, and **N of M were close enough**. | The list shows 3 rows (2 when there is a fun fact) and "and N more": the scoreboard beside it lists everyone, and the screen never scrolls. The title is one size smaller here too. |
+| Phone question, true/false | A small coral **True or false?** line in the question card, and **two tall tiles** (128 px, 96 px on a short screen): shape well, then True / False in the player's language. | The tap targets are bigger than the 72 px minimum. |
+| Phone question, a picture | The picture sits in the question card under the title, full width, 19 dvh high (88-200 px), 14 dvh (72-120 px) on a screen under 700 px tall. | **The picture shrinks, never the tiles:** they keep 88 px (72 px on a short screen). A 640 px-tall phone scrolls a little. |
+| Phone question, closest number | A **Your guess** label, one big left-to-right field (80 px, 40 px digits, a decimal keypad: `inputmode="decimal"`, `dir="ltr"`) and one coral **Lock in my guess** button (72 px) that stays dashed and locked until there is a digit. One go, like a tap. A typed non-number gets a coral message under the box and locks nothing. | The box is `wire:ignore`: a refresh never wipes a half-typed number. Arabic-Indic digits and the Arabic decimal and thousands separators are read by the server and shown back in Western digits. iOS's decimal keypad has no minus sign, so a negative answer cannot be typed there: write such questions another way. |
+| Phone answered, closest number | **Guess locked in**, then a tilted sun sticker with a target icon, "Your guess" and the number at 44 px, the pulsing dots, **N of M guessed**. | Built like the locked answer tile. |
+| Phone reveal, closest number | Teal for a guess that scored, cream otherwise. Headings: **Spot on!** (the exact number), **Close!** (inside the tolerance), **Not quite!**, **Time's up!**. The sun chip has the real +N; under it **100 + 50 closest** when the guess was the closest, and the x2 line on the last question (there is no speed line). Then a card with **Correct answer** and **Your guess**. | No speed bonus on a number: thinking takes time. The +50 for the closest guess (a tie shares it) is decided at the reveal; the last question doubles all of it. |
+| The fun fact (`<x-lamma.fun-fact>`) | A sun disc with a bulb and one or two short lines **under the correct answer**, never before it. Host: up to 2 lines in the main language and, in Both, the Arabic line under it, 15-21 px, no caption (screen readers hear "Fun fact"). Phone: a white card with a visible **Fun fact** caption and up to 3 lines. | The 5-second reveal and the host's Next question work as ever. Optional: a question without one shows nothing, and a fact written in one language only shows in that language. It is also read out with the answer. |
+
+Motion: the guess pins and the answer marker drop in one after another (90 ms apart, `drop-in`), the ranked rows slide in (`row-in`, 60 ms apart), the locked number card `settle`s like a locked tile; each is behind `motion-safe:` with a plain fade under reduced motion. Sounds: nothing new. The number box's button plays the lock-in sound and the tap buzz like a tile, the host's answered tick plays for every guess, the reveal uses the usual reveal sound; each cue is a `$store.sound` call that a Livewire refresh cannot repeat.
+
+Accessibility: the live regions say **True or false?** and **Type your guess below.** with the question, **Guess locked in**, and on the reveal the answer ("Correct, plus 150 points. The answer was 1969"), the fun fact, and "Double points" as before. The number field has a visible label, the refusal is `role="alert"`, the number line has a screen-reader list of the guesses. The new texts are in both lang files; numbers sit in `<bdi dir="ltr">` and are Western digits in Arabic too.
