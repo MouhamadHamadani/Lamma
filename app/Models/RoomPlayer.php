@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Game\NicknameFilter;
 use App\Game\PlayerPhoto;
 use Database\Factories\RoomPlayerFactory;
 use Illuminate\Auth\Authenticatable;
@@ -9,6 +10,7 @@ use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $guest_token
  * @property string $nickname
  * @property string $locale
+ * @property bool $is_bot A demo bot (App\Game\Bots): in no statistic, never claimed, never written to question_seen
  * @property string|null $avatar_path The selfie's file on the player_photos disk (App\Game\PlayerPhoto); per game, never a profile
  * @property Carbon|null $avatar_updated_at
  * @property int $score
@@ -36,7 +39,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['room_id', 'user_id', 'guest_token', 'nickname', 'locale', 'score', 'is_ready', 'joined_at', 'left_at'])]
+#[Fillable(['room_id', 'user_id', 'guest_token', 'nickname', 'locale', 'is_bot', 'score', 'is_ready', 'joined_at', 'left_at'])]
 #[Hidden(['guest_token'])]
 class RoomPlayer extends Model implements AuthenticatableContract
 {
@@ -63,6 +66,7 @@ class RoomPlayer extends Model implements AuthenticatableContract
         return [
             'score' => 'integer',
             'is_ready' => 'boolean',
+            'is_bot' => 'boolean',
             'joined_at' => 'datetime',
             'left_at' => 'datetime',
             'avatar_updated_at' => 'datetime',
@@ -78,6 +82,17 @@ class RoomPlayer extends Model implements AuthenticatableContract
     public function scopeConnected(Builder $query): void
     {
         $query->whereNull('left_at');
+    }
+
+    /**
+     * The nickname as a SCREEN shows it: a name the filter refuses (the list may have grown since the player joined, or the name is older than the filter)
+     * is shown as "Player" on every screen and in every broadcast. The stored name is untouched (getRawOriginal): the unique index, a rematch and the admin use that.
+     *
+     * @return Attribute<string, string>
+     */
+    protected function nickname(): Attribute
+    {
+        return Attribute::make(get: fn (string $value) => app(NicknameFilter::class)->isBlocked($value) ? __('Player') : $value);
     }
 
     /** The URL of the selfie, or null without one. The path is random and unguessable; there is no listing route. */

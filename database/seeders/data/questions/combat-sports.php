@@ -57,4 +57,25 @@ return [
     ['hard', 'ماذا يعني اسم «جودو» بالترجمة الحرفية من اليابانية؟', 'What does the word "judo" mean in Japanese?', ['الطريق اللين|The gentle way', 'اليد الفارغة|Empty hand', 'فن الدفاع|The art of defence', 'الطريق الصعب|The hard way']],
     ['hard', 'من أي جزر نشأت رياضة الكاراتيه قبل أن تنتشر إلى اليابان؟', 'From which islands did karate spread to mainland Japan?', ['أوكيناوا|Okinawa', 'هوكايدو|Hokkaido', 'هاواي|Hawaii', 'تايوان|Taiwan']],
     ['hard', 'ما اسم بطولات السومو الكبرى الست التي تُقام كل عام؟', 'What are the six major sumo tournaments held each year called?', ['باشو|Basho', 'دوجو|Dojo', 'كاتا|Kata', 'شودان|Shodan']],
+
+    // ---- Phase 15 hard-tier pass: 4 more hard (now 20) ----
+    ['hard', 'أي ملاكم كوبي فاز بذهبية الوزن الثقيل في ثلاث دورات أولمبية أعوام 1972 و1976 و1980؟', 'Which Cuban boxer won heavyweight Olympic gold three times, in 1972, 1976 and 1980?', ['تيوفيلو ستيفنسون|Teófilo Stevenson', 'فيليكس سافون|Félix Savón', 'محمد علي كلاي|Muhammad Ali', 'جورج فورمان|George Foreman']],
+    ['hard', 'من الملاكم الذي أصبح أصغر بطل عالم للوزن الثقيل، وكان عمره 20 عاماً عام 1986؟', 'Who in 1986 became the youngest heavyweight boxing world champion, at the age of 20?', ['مايك تايسون|Mike Tyson', 'إيفاندر هوليفيلد|Evander Holyfield', 'جورج فورمان|George Foreman', 'لينوكس لويس|Lennox Lewis']],
+    ['hard', 'أي ملاكم فلبيني فاز بألقاب عالمية في ثماني فئات وزنية مختلفة؟', 'Which Filipino boxer won world titles in eight different weight divisions?', ['ماني باكياو|Manny Pacquiao', 'فلويد مايويذر|Floyd Mayweather', 'أوسكار دي لا هويا|Oscar De La Hoya', 'شوغر ري ليونارد|Sugar Ray Leonard']],
+    ['hard', 'أي فن قتالي ياباني أسّسه موريهي أويشيبا ويقوم على توجيه قوة المهاجم ضد نفسه؟', 'Which Japanese martial art, founded by Morihei Ueshiba, works by redirecting an attacker\'s force?', ['الأيكيدو|Aikido', 'الكاراتيه|Karate', 'الجودو|Judo', 'الكيندو|Kendo']],
+
+    // ---- Phase 15 fill-up: 4 more easy and 4 more medium, so the subcategory reaches 20 / 20 / 20 ----
+    ['easy', 'على أي سطح يتنافس المصارعون عادةً في المصارعة الأولمبية؟', 'On which surface do wrestlers usually compete in Olympic wrestling?', ['على بساط|On a mat', 'على الماء|On water', 'على العشب|On grass', 'على الجليد|On ice']],
+    ['easy', 'ماذا نسمّي المساحة المربعة المحاطة بالحبال التي يتبارز فيها الملاكمون؟', 'What is the square space surrounded by ropes in which boxers fight called?', ['الحلبة (الرينغ)|The ring', 'القفص|The cage', 'الميدان|The field', 'الحفرة|The pit']],
+    ['easy', 'ما لون الحزام الذي يبدأ به المبتدئ عادةً في الكاراتيه؟', 'What colour belt does a beginner usually start with in karate?', ['أبيض|White', 'أسود|Black', 'أحمر|Red', 'أزرق|Blue']],
+    ['easy', 'ماذا نسمّي اللكمة المتجهة إلى الأعلى نحو ذقن الخصم في الملاكمة؟', 'What is a punch thrown upwards towards the opponent\'s chin called in boxing?', ['أبركت|An uppercut', 'هوك|A hook', 'جاب|A jab', 'كروس|A cross']],
+    ['medium', 'بأي لقب تُعرف الملاكمة بسبب حاجتها إلى الذكاء والتكتيك؟', 'By what nickname is boxing known, for its need for skill and tactics?', ['العلم الحلو|The sweet science', 'الرياضة الذهبية|The golden game', 'رياضة الملوك|The sport of kings', 'الفن الصامت|The silent art']],
+    ['medium', 'ماذا نسمّي اللكمة السريعة المستقيمة بيد القيادة في الملاكمة؟', 'What is the quick straight punch thrown with the leading hand in boxing called?', ['جاب|A jab', 'أبركت|An uppercut', 'هوك|A hook', 'سوينغ|A swing']],
+    ['medium', 'ماذا يعني «التاب أوت» في فنون القتال المختلطة؟', 'What does a "tap out" mean in mixed martial arts?', ['استسلام المقاتل|The fighter surrenders', 'بداية الجولة|The round begins', 'ضربة قاضية|A knockout', 'الفوز بالنقاط|A win on points']],
+    ['medium', 'أي مقاتل اعتزل عام 2020 في فنون القتال المختلطة بسجل خالٍ من الهزائم هو 29-0؟', 'Which mixed martial artist retired in 2020 with an unbeaten record of 29-0?', ['حبيب نورمحمدوف|Khabib Nurmagomedov', 'كونور ماكغريغور|Conor McGregor', 'جون جونز|Jon Jones', 'أندرسون سيلفا|Anderson Silva']],
+
+    // ---- Phase 15 margin ----
+    ['easy', 'ماذا يرمي مصارعو السومو من الملح قبل بدء النزال؟', 'What do sumo wrestlers throw into the ring before a bout?', ['الملح|Salt', 'الرمل|Sand', 'الماء|Water', 'الأرز|Rice']],
+    ['medium', 'بأي اسم يُعرف الجيو جيتسو البرازيلي لتركيزه على الإمساك والسيطرة؟', 'By what nickname is Brazilian jiu-jitsu known, for its focus on grappling and control?', ['الفن اللطيف|The gentle art', 'الفن الأسود|The dark art', 'الفن الصامت|The silent art', 'الفن الحلو|The sweet art']],
+    ['hard', 'أي ملاكم أمريكي كان يُلقَّب بـ«جو المدخّن» وهزم محمد علي عام 1971؟', 'Which American boxer, nicknamed "Smokin\' Joe", beat Muhammad Ali in 1971?', ['جو فريزر|Joe Frazier', 'جورج فورمان|George Foreman', 'ليون سبينكس|Leon Spinks', 'لاري هولمز|Larry Holmes']],
 ];

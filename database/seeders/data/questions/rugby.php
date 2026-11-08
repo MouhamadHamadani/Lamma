@@ -57,4 +57,24 @@ return [
     ['hard', 'أي منتخب فاز بأول ميدالية ذهبية أولمبية في رغبي السباعيات عام 2016؟', 'Which team won the first Olympic gold medal in rugby sevens, in 2016?', ['فيجي|Fiji', 'نيوزيلندا|New Zealand', 'بريطانيا|Great Britain', 'جنوب أفريقيا|South Africa']],
     ['hard', 'ما الدوري الاحترافي الأبرز لـ«رغبي ليغ» في إنجلترا؟', 'Which is the main professional rugby league competition in England?', ['سوبر ليغ|The Super League', 'بريميرشيب|The Premiership', 'هاينكن كب|The Heineken Cup', 'بطولة الأمم الست|The Six Nations']],
     ['hard', 'ماذا نسمّي المنطقة الواقعة خلف خط التراي التي يُسجَّل فيها التراي بوضع الكرة على الأرض؟', 'What is the area behind the try line, where a try is scored by grounding the ball, called?', ['منطقة الغول (إن غول)|The in-goal area', 'منطقة الجزاء|The penalty area', 'منطقة الركن|The corner zone', 'منطقة الأمان|The safety zone']],
+
+    // ---- Phase 15 hard-tier pass: 4 more hard (now 20) ----
+    ['hard', 'أي منتخب آسيوي هزم جنوب أفريقيا 34-32 في كأس العالم للرغبي 2015؟', 'Which Asian team stunned South Africa 34-32 at the 2015 Rugby World Cup?', ['اليابان|Japan', 'كوريا الجنوبية|South Korea', 'هونغ كونغ|Hong Kong', 'سريلانكا|Sri Lanka']],
+    ['hard', 'من قائد منتخب جنوب أفريقيا الذي رفع كأس العالم للرغبي عام 1995؟', 'Who captained South Africa when they lifted the Rugby World Cup in 1995?', ['فرانسوا بينار|François Pienaar', 'جونا لومو|Jonah Lomu', 'مارتن جونسون|Martin Johnson', 'جون إيلز|John Eales']],
+    ['hard', 'كم نقطة تساوي الركلة الساقطة (دروب غول) في الرغبي؟', 'How many points is a drop goal worth in rugby union?', ['3', '2', '5', '7']],
+    ['hard', 'كم لاعباً من المهاجمين يشكّلون «السكروم» لكل فريق في الرغبي؟', 'How many forwards from each team make up a scrum in rugby union?', ['8', '6', '10', '15']],
+
+    // ---- Phase 15 fill-up: 3 more easy and 4 more medium, so the subcategory reaches 20 / 20 / 20 ----
+    ['easy', 'ما مدة الإيقاف المؤقت التي تعقب البطاقة الصفراء في الرغبي؟', 'How long is a player sent off for after a yellow card in rugby?', ['10 دقائق|10 minutes', '5 دقائق|5 minutes', '20 دقيقة|20 minutes', 'باقي المباراة|The rest of the match']],
+    ['easy', 'في أي مدينة يقع ملعب «توكنهام» الشهير للرغبي؟', 'In which city is the famous Twickenham rugby stadium?', ['لندن|London', 'كارديف|Cardiff', 'إدنبرة|Edinburgh', 'دبلن|Dublin']],
+    ['easy', 'ما اللون التقليدي لقميص منتخب أستراليا للرغبي (الوالابيز)؟', 'What is the traditional colour of the Australian rugby shirt (the Wallabies)?', ['ذهبي|Gold', 'أخضر|Green', 'أبيض|White', 'أحمر|Red']],
+    ['medium', 'ما اسم إعادة اللعب برمي الكرة من خط التماس بين صفّين من اللاعبين؟', 'What is the restart called in which the ball is thrown in from the touchline between two lines of players?', ['اللاين أوت|The lineout', 'السكروم|The scrum', 'الرك|The ruck', 'المول|The maul']],
+    ['medium', 'ماذا نسمّي التنافس على الكرة وهي على الأرض بعد التحام اللاعبين فوقها؟', 'What is the contest for the ball on the ground, with players from both teams bound over it, called?', ['الرك|A ruck', 'اللاين أوت|A lineout', 'المول|A maul', 'السكروم|A scrum']],
+    ['medium', 'أي بطولة سنوية تجمع جنوب أفريقيا ونيوزيلندا وأستراليا والأرجنتين؟', 'Which annual tournament brings together South Africa, New Zealand, Australia and Argentina?', ['ذا رغبي تشامبيونشيب|The Rugby Championship', 'بطولة الأمم الست|The Six Nations', 'كأس العالم للرغبي|The Rugby World Cup', 'سوبر رغبي|Super Rugby']],
+    ['medium', 'في أي مدينة يقع ملعب «برينسيباليتي» الذي يلعب عليه منتخب ويلز؟', 'In which city is the Principality Stadium, where Wales play their home matches?', ['كارديف|Cardiff', 'سوانزي|Swansea', 'نيوبورت|Newport', 'لندن|London']],
+
+    // ---- Phase 15 margin: one more of each difficulty (warn_margin keeps lamma:doctor green) ----
+    ['easy', 'ماذا نسمّي إسقاط اللاعب الذي يحمل الكرة على الأرض بإمساكه؟', 'What is it called when a defender brings the player with the ball to the ground by grabbing him?', ['تدخّل (تاكل)|A tackle', 'تمريرة|A pass', 'رمية|A throw', 'ركلة|A kick']],
+    ['medium', 'أي منتخب يُلقَّب بـ«الفيجيين الطائرين» في الرغبي؟', 'Which rugby team is nicknamed the "Flying Fijians"?', ['فيجي|Fiji', 'ساموا|Samoa', 'تونغا|Tonga', 'اليابان|Japan']],
+    ['hard', 'أي منتخب فاز بأول كأس عالم لرغبي الدوري عام 1954؟', 'Which team won the first Rugby League World Cup, in 1954?', ['بريطانيا العظمى|Great Britain', 'أستراليا|Australia', 'فرنسا|France', 'نيوزيلندا|New Zealand']],
 ];

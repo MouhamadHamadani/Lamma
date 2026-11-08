@@ -2,6 +2,7 @@
 
 use App\Enums\Difficulty;
 use App\Enums\QuestionType;
+use App\Game\QuestionAudit;
 use App\Game\QuestionImage;
 use App\Game\QuestionPool;
 use App\Game\RoomSettings;
@@ -71,16 +72,45 @@ describe('the content file', function () {
         expect($share('easy'))->toBeBetween(0.25, 0.45)->and($share('medium'))->toBeBetween(0.25, 0.45)->and($share('hard'))->toBeBetween(0.15, 0.40);
     });
 
-    it('has at least 1,200 questions', function () {
-        expect(collect(contentData()['questions'])->flatten(1)->count())->toBeGreaterThanOrEqual(1200);
+    it('has at least 1,900 questions', function () {
+        expect(collect(contentData()['questions'])->flatten(1)->count())->toBeGreaterThanOrEqual(1900);
     });
 
-    it('has the subcategories of Sports and General Knowledge, each under its parent', function () {
+    it('ships the Phase 15 depth: Lebanon & Levant with 30 / 45 / 45, six subcategories at 40 of each difficulty, and a hard tier that is no longer thin', function () {
+        $count = fn (string $slug, string $difficulty) => collect(contentData()['questions'][$slug])->where(0, $difficulty)->count();
+        $hasChildren = collect(contentData()['categories'])->pluck('parent')->filter()->unique()->all();
+
+        expect([$count('lebanon-levant', 'easy'), $count('lebanon-levant', 'medium'), $count('lebanon-levant', 'hard')])->toBe([30, 45, 45]);
+        foreach (['football', 'basketball', 'words-language', 'everyday-life', 'arts-music', 'food-drink'] as $slug) {
+            expect([$count($slug, 'easy'), $count($slug, 'medium'), $count($slug, 'hard')])->each->toBeGreaterThanOrEqual(40);
+        }
+        foreach (contentData()['categories'] as $slug => $category) {
+            // every subcategory has at least 20 hard questions, and every top-level category at least 28 of its own
+            expect($count($slug, 'hard'))->toBeGreaterThanOrEqual(isset($category['parent']) ? 20 : 28, "{$slug} hard");
+        }
+        expect(config('lamma.content'))->toMatchArray([
+            'subcategory' => ['total' => 60, 'each' => 15, 'hard' => 20],
+            'category' => ['total' => 100, 'each' => 25, 'hard' => 28],
+            'parent' => ['hard' => 28],
+        ])->and($hasChildren)->toContain('arab-world');
+    });
+
+    it('does not make the correct option the longest too often: about a quarter by chance, never more than a third of a file', function () {
+        foreach ((new QuestionAudit(contentData()))->tells() as $slug => $row) {
+            if ($row['choice'] >= 20) {
+                expect($row['share_en'])->toBeLessThanOrEqual(0.35, "{$slug} (English)")->and($row['share_ar'])->toBeLessThanOrEqual(0.45, "{$slug} (Arabic)");
+            }
+        }
+    });
+
+    it('has the subcategories of Sports, General Knowledge and The Arab World, each under its parent', function () {
         $categories = contentData()['categories'];
         $sub = fn (string $parent) => array_keys(array_filter($categories, fn (array $category) => ($category['parent'] ?? null) === $parent));
 
         expect($sub('sports'))->toEqualCanonicalizing(['football', 'basketball', 'rugby', 'tennis', 'motorsport', 'olympics', 'combat-sports'])
-            ->and($sub('general-knowledge'))->toEqualCanonicalizing(['everyday-life', 'words-language', 'inventions', 'human-body', 'landmarks', 'arts-music']);
+            ->and($sub('general-knowledge'))->toEqualCanonicalizing(['everyday-life', 'words-language', 'inventions', 'human-body', 'landmarks', 'arts-music'])
+            ->and($sub('arab-world'))->toEqualCanonicalizing(['lebanon-levant'])
+            ->and($categories['lebanon-levant'])->toMatchArray(['ar' => 'لبنان وبلاد الشام', 'en' => 'Lebanon & Levant']);
         foreach ($categories as $slug => $category) {
             if (isset($category['parent'])) {
                 expect($categories[$category['parent']] ?? null)->not->toBeNull("{$slug}: its parent exists")
@@ -89,18 +119,36 @@ describe('the content file', function () {
         }
     });
 
-    it('meets the targets: a subcategory has 40 questions with 10 of each difficulty, a category without subcategories 80 with 20 of each', function () {
+    it('meets the targets in config/lamma.php: a subcategory 60 questions (15 of each difficulty, 20 hard), a category without subcategories 100 (25 each, 28 hard), a category with subcategories 28 hard of its own', function () {
         $categories = contentData()['categories'];
         $hasChildren = collect($categories)->pluck('parent')->filter()->unique()->all();
 
         foreach ($categories as $slug => $category) {
             $questions = collect(contentData()['questions'][$slug] ?? []);
-            $target = isset($category['parent']) ? config('lamma.content.subcategory') : (in_array($slug, $hasChildren, true) ? null : config('lamma.content.category'));
-            $target ??= ['total' => 1, 'each' => 0]; // a parent keeps a handful of direct questions
+            $target = isset($category['parent']) ? config('lamma.content.subcategory') : (in_array($slug, $hasChildren, true) ? config('lamma.content.parent') : config('lamma.content.category'));
 
-            expect($questions->count())->toBeGreaterThanOrEqual($target['total'], "{$slug} total");
+            expect($questions->count())->toBeGreaterThanOrEqual($target['total'] ?? 1, "{$slug} total");
             foreach (['easy', 'medium', 'hard'] as $difficulty) {
-                expect($questions->where(0, $difficulty)->count())->toBeGreaterThanOrEqual($target['each'], "{$slug} {$difficulty}");
+                expect($questions->where(0, $difficulty)->count())->toBeGreaterThanOrEqual(max($target['each'] ?? 0, $difficulty === 'hard' ? $target['hard'] ?? 0 : 0), "{$slug} {$difficulty}");
+            }
+        }
+    });
+
+    it('keeps the doctor\'s margin: every subcategory and category is at least warn_margin above its total and per-difficulty target, so lamma:doctor stays green', function () {
+        $categories = contentData()['categories'];
+        $hasChildren = collect($categories)->pluck('parent')->filter()->unique()->all();
+        $margin = config('lamma.content.warn_margin');
+
+        foreach ($categories as $slug => $category) {
+            if (in_array($slug, $hasChildren, true)) {
+                continue;
+            }
+            $questions = collect(contentData()['questions'][$slug]);
+            $target = isset($category['parent']) ? config('lamma.content.subcategory') : config('lamma.content.category');
+
+            expect($questions->count())->toBeGreaterThanOrEqual($target['total'] + $margin, "{$slug} total");
+            foreach (['easy', 'medium', 'hard'] as $difficulty) {
+                expect($questions->where(0, $difficulty)->count())->toBeGreaterThanOrEqual($target['each'] + $margin, "{$slug} {$difficulty}");
             }
         }
     });
@@ -210,6 +258,29 @@ describe('the content file', function () {
                 expect(preg_match($stale, $en))->toBe(0, "{$slug}: {$en}");
             }
         }
+    });
+
+    it('writes Modern Standard Arabic, except in the Lebanese-dialect file, where the dialect wording is the point', function () {
+        // Whole words of the Lebanese dialect that never belong in an MSA question (checked on the text with its marks removed). lebanon-levant.php is the one
+        // file allowed to use them: its header says so, and its dialect questions explain each word in English.
+        $dialect = ['كتير', 'هيك', 'بدي', 'هلق', 'هلأ', 'ليش', 'شو', 'منيح', 'هيدا', 'إيمتى', 'ايمتى', 'وين', 'كرمال', 'لسا', 'قديش', 'بكرا', 'مبارح', 'دايما', 'متل', 'شوي', 'مش'];
+        $marks = '/[\x{064B}-\x{065F}\x{0670}\x{0640}]/u';
+        $found = [];
+
+        foreach (contentData()['questions'] as $slug => $questions) {
+            foreach ($questions as $index => $row) {
+                $texts = [$row[1], ...array_column(rowPairs($row), 0), ...(rowFact($row) ? [rowFact($row)[0]] : [])];
+                foreach ($texts as $text) {
+                    $words = preg_split('/[^\p{L}]+/u', preg_replace($marks, '', $text), -1, PREG_SPLIT_NO_EMPTY);
+                    foreach (array_intersect($words, $dialect) as $word) {
+                        $found[$slug][] = "#{$index} \"{$word}\" in {$text}";
+                    }
+                }
+            }
+        }
+
+        expect(array_keys($found))->toBe(['lebanon-levant'], 'Lebanese dialect belongs only in lebanon-levant: '.json_encode(array_diff_key($found, ['lebanon-levant' => 1]), JSON_UNESCAPED_UNICODE))
+            ->and(count($found['lebanon-levant']))->toBeGreaterThanOrEqual(10, 'the dialect file uses its dialect');
     });
 
     it('has an icon and a tint for every category, so no tile falls back to the sparkles', function (string $slug) {

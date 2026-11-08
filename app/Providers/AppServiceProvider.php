@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Game\NicknameFilter;
 use App\Game\RoomPresence;
 use App\Models\Room;
 use App\Support\ErrorPage;
@@ -26,7 +27,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One filter per process: it compiles the blocklist once and remembers its verdicts.
+        $this->app->singleton(NicknameFilter::class);
     }
 
     /**
@@ -70,10 +72,26 @@ class AppServiceProvider extends ServiceProvider
         DevCommands::artisan('schedule:work', 'schedule');
     }
 
-    /** Guests are not Users: the "player" guard turns the lamma_guest cookie into their RoomPlayer for channel auth. */
+    /** Guests are not Users: the "player" guard turns the lamma_guest cookie into their RoomPlayer for channel auth, the "demo" guard the host cookie into a DemoHost. */
     protected function configureGuards(): void
     {
         Auth::viaRequest('player', fn (Request $request) => app(RoomPresence::class)->guestPlayerFor($request->input('channel_name')));
+        // The big screen says what it is (a header only the host screen's Echo sends) and is believed only when it really is the host of the channel's room.
+        Auth::viaRequest('host', fn (Request $request) => app(RoomPresence::class)->hostScreenFor($request));
+        // The host of a demo room has no account either: the host cookie of the room named by the channel makes them its DemoHost.
+        Auth::viaRequest('demo', fn (Request $request) => app(RoomPresence::class)->demoHostFor($request->input('channel_name')));
+    }
+
+    /**
+     * `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback` and `db:wipe` refuse to run on the live site AND on a development machine (the local MySQL
+     * holds your seeded content and test accounts), unless the person deliberately set LAMMA_ALLOW_DESTRUCTIVE=true. The testing environment (SQLite in memory, `.env.testing`)
+     * is never blocked: Pest's RefreshDatabase and the browser tests need `migrate:fresh`. The one-line reset and the local dump are in CLAUDE.md "Gotchas".
+     */
+    public function configureDestructiveCommands(): void
+    {
+        DB::prohibitDestructiveCommands(
+            app()->isProduction() || (app()->isLocal() && ! config('lamma.allow_destructive')),
+        );
     }
 
     /**
@@ -86,9 +104,7 @@ class AppServiceProvider extends ServiceProvider
         // Western digits (0-9) in every locale, including Arabic.
         Number::useLocale('en');
 
-        DB::prohibitDestructiveCommands(
-            app()->isProduction(),
-        );
+        $this->configureDestructiveCommands();
 
         Password::defaults(fn (): ?Password => app()->isProduction()
             ? Password::min(12)

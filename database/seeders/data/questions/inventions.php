@@ -58,4 +58,25 @@ return [
     ['hard', 'أي عالم بريطاني صمّم «المحرك التحليلي» الذي يُعدّ سلف الحاسوب الحديث؟', 'Which British scientist designed the "Analytical Engine", an ancestor of the modern computer?', ['تشارلز بابيج|Charles Babbage', 'آلان تورينغ|Alan Turing', 'جون فون نيومان|John von Neumann', 'ستيف وزنياك|Steve Wozniak']],
     ['hard', 'أي عالمة تُعدّ أول مبرمجة في التاريخ لكتاباتها حول المحرك التحليلي؟', 'Which woman is considered the first computer programmer for her writings on the Analytical Engine?', ['آدا لوفلايس|Ada Lovelace', 'ماري كوري|Marie Curie', 'غريس هوبر|Grace Hopper', 'هيدي لامار|Hedy Lamarr']],
     ['hard', 'أي عالم صيني اخترع جهازاً لرصد الزلازل عام 132 ميلادي؟', 'Which Chinese scholar invented a device to detect earthquakes in AD 132?', ['تشانغ هنغ|Zhang Heng', 'تساي لون|Cai Lun', 'سون تزو|Sun Tzu', 'كونفوشيوس|Confucius']],
+
+    // ---- Phase 15 hard-tier pass: 4 more hard (now 20) ----
+    ['hard', 'أي فرنسي أعلن عام 1839 عن أول عملية تصوير فوتوغرافي عملية عُرفت باسم «الداغيروتيب»؟', 'Which Frenchman announced in 1839 the first practical photographic process, the daguerreotype?', ['لويس داغير|Louis Daguerre', 'نيسيفور نيبس|Nicéphore Niépce', 'الأخوان لوميير|The Lumière brothers', 'ليون فوكو|Léon Foucault']],
+    ['hard', 'أي مخترع مجري سجّل عام 1938 براءة اختراع القلم الجاف الحديث؟', 'Which Hungarian inventor patented the modern ballpoint pen in 1938?', ['لاسلو بيرو|László Bíró', 'إرنو روبيك|Ernő Rubik', 'يانوش بولياي|János Bolyai', 'دينيس غابور|Dennis Gabor']],
+    ['hard', 'أي عالم هولندي رأى البكتيريا لأول مرة بمجهر صنعه بنفسه في سبعينيات القرن السابع عشر؟', 'Which Dutch scientist first saw bacteria through a microscope he made himself in the 1670s?', ['أنتوني فان ليفنهوك|Antonie van Leeuwenhoek', 'يوهانس فيرمير|Johannes Vermeer', 'كريستيان هويغنز|Christiaan Huygens', 'باروخ سبينوزا|Baruch Spinoza']],
+    ['hard', 'أي مخترع أمريكي طوّر التلغراف الكهربائي وارتبط اسمه بالشيفرة المؤلفة من نقاط وشرطات؟', 'Which American inventor helped develop the electric telegraph and gave his name to the code of dots and dashes?', ['صامويل مورس|Samuel Morse', 'توماس إديسون|Thomas Edison', 'ألكسندر غراهام بيل|Alexander Graham Bell', 'سايرس فيلد|Cyrus Field']],
+
+    // ---- Phase 15 fill-up: 4 more easy and 4 more medium, so the subcategory reaches 20 / 20 / 20 ----
+    ['easy', 'أي جهاز محمول نتصل به ونرسل الرسائل دون سلك؟', 'Which handheld device do we use to call and message without a wire?', ['الهاتف المحمول|The mobile phone', 'الراديو|The radio', 'الطابعة|The printer', 'الساعة الرملية|The hourglass']],
+    ['easy', 'أي جهاز في المطبخ يسخّن الطعام بسرعة بواسطة الموجات؟', 'Which kitchen appliance heats food quickly using waves?', ['فرن الميكروويف|The microwave oven', 'الثلاجة|The fridge', 'الخلاط|The blender', 'الغسالة|The washing machine']],
+    ['easy', 'أي مركبة طائرة لها جناحان ثابتان ومحرك؟', 'Which flying vehicle has fixed wings and an engine?', ['الطائرة|The aeroplane', 'المروحية|The helicopter', 'المنطاد|The balloon', 'الطائرة الورقية|The kite']],
+    ['easy', 'أي جهاز له شاشة ولوحة مفاتيح نستعمله في الكتابة والبحث والألعاب؟', 'Which machine with a screen and a keyboard do we use for writing, searching and games?', ['الحاسوب|The computer', 'الآلة الحاسبة|The calculator', 'التلفاز|The television', 'الراديو|The radio']],
+    ['medium', 'أي مهندس إنجليزي بنى القاطرة البخارية الشهيرة «روكيت» عام 1829؟', 'Which English engineer built the famous steam locomotive "Rocket" in 1829?', ['جورج ستيفنسون|George Stephenson', 'جيمس واط|James Watt', 'إسحاق نيوتن|Isaac Newton', 'توماس إديسون|Thomas Edison']],
+    ['medium', 'في أي بلد اخترع الناس البارود لأول مرة؟', 'In which country was gunpowder first invented?', ['الصين|China', 'إيطاليا|Italy', 'ألمانيا|Germany', 'إنجلترا|England']],
+    ['medium', 'أي عالم هولندي اخترع ساعة البندول عام 1656؟', 'Which Dutch scientist invented the pendulum clock in 1656?', ['كريستيان هويغنز|Christiaan Huygens', 'غاليليو غاليلي|Galileo Galilei', 'يوهانس كبلر|Johannes Kepler', 'أنطوان لافوازييه|Antoine Lavoisier']],
+    ['medium', 'أي مخترع أمريكي ابتكر في خمسينيات القرن التاسع عشر مصعداً آمناً بفرامل تمنع سقوطه؟', 'Which American inventor created, in the 1850s, a safe elevator with a brake that stops it falling?', ['إليشا أوتيس|Elisha Otis', 'هنري فورد|Henry Ford', 'ألفريد نوبل|Alfred Nobel', 'كارل بنز|Karl Benz']],
+
+    // ---- Phase 15 margin ----
+    ['easy', 'أي مركبة لها عجلتان وتُحرَّك بالدواسات؟', 'Which vehicle has two wheels and is driven by pedals?', ['الدراجة الهوائية|The bicycle', 'السيارة|The car', 'القطار|The train', 'العربة|The cart']],
+    ['medium', 'أي شركة أنتجت نظام التشغيل «ويندوز»؟', 'Which company created the "Windows" operating system?', ['مايكروسوفت|Microsoft', 'آبل|Apple', 'غوغل|Google', 'آي بي إم|IBM']],
+    ['hard', 'من الشريك المؤسس لشركة آبل مع ستيف جوبز عام 1976؟', 'Who co-founded Apple with Steve Jobs in 1976?', ['ستيف وزنياك|Steve Wozniak', 'بيل غيتس|Bill Gates', 'لاري بيج|Larry Page', 'مارك زوكربيرغ|Mark Zuckerberg']],
 ];

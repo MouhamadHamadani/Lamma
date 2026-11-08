@@ -24,20 +24,25 @@ class RoomRoster
     /** How long a disconnected player stays in the lobby before they are dropped. */
     public const GRACE_SECONDS = 30;
 
-    public function __construct(private readonly PlayerPhoto $photos) {}
+    public function __construct(private readonly PlayerPhoto $photos, private readonly NicknameFilter $filter) {}
 
     /**
      * A player changes their nickname in the lobby. The same rules as joining: 2 to 20 characters, unique in the room ignoring case. Returns
      * whether anything changed; the others are told.
      *
-     * @throws JoinException when the name is taken
+     * @throws JoinException when the name is taken, or is one we do not allow
      */
     public function rename(RoomPlayer $player, string $nickname): bool
     {
         $room = $player->room;
         $nickname = Str::squish($nickname);
-        if ($room->status !== RoomStatus::Lobby || $nickname === $player->nickname) {
+        if ($room->status !== RoomStatus::Lobby || $nickname === $player->getRawOriginal('nickname')) {
             return false;
+        }
+        if ($this->filter->isBlocked($nickname)) {
+            app(NicknameRefusals::class)->record();
+
+            throw JoinException::nicknameBlocked();
         }
         if ($room->hasNickname($nickname, $player->id)) {
             throw JoinException::nicknameTaken();
@@ -88,9 +93,9 @@ class RoomRoster
      *
      * @throws AuthorizationException
      */
-    public function removePhotoAsHost(Room $room, User $by, int $playerId): bool
+    public function removePhotoAsHost(Room $room, User|DemoHost $by, int $playerId): bool
     {
-        if ($room->host_id !== $by->id) {
+        if (! $room->isHostedBy($by)) {
             throw new AuthorizationException('Only the host can remove a photo.');
         }
 
@@ -161,15 +166,16 @@ class RoomRoster
      *
      * @throws AuthorizationException
      */
-    public function remove(Room $room, User $by, int $playerId): bool
+    public function remove(Room $room, User|DemoHost $by, int $playerId): bool
     {
-        if ($room->host_id !== $by->id) {
+        if (! $room->isHostedBy($by)) {
             throw new AuthorizationException('Only the host can remove a player.');
         }
 
         $player = $room->players()->find($playerId);
 
-        return $player !== null && $this->drop($room, $player);
+        // The bots of a demo stay: the demo is two bots and whoever scans the code.
+        return $player !== null && ! $player->is_bot && $this->drop($room, $player);
     }
 
     /** The player's phone is on the presence channel (again). */
@@ -192,7 +198,8 @@ class RoomRoster
     public function syncPresence(Room $room, array $presentPlayerIds): void
     {
         $room->players()->whereIn('id', $presentPlayerIds)->whereNotNull('left_at')->update(['left_at' => null]);
-        $room->players()->whereNotIn('id', $presentPlayerIds)->whereNull('left_at')->update(['left_at' => now()]);
+        // A bot is never on the channel and is never "gone": it stays connected for the whole demo.
+        $room->players()->where('is_bot', false)->whereNotIn('id', $presentPlayerIds)->whereNull('left_at')->update(['left_at' => now()]);
     }
 
     /** Drop the players who have been gone longer than the grace period. Returns how many. */

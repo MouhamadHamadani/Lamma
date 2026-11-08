@@ -288,7 +288,15 @@ bash deploy/deploy.sh --no-pull          # rebuild and restart what is checked o
 
 When the fix is on `main`: `git checkout main && bash deploy/deploy.sh`.
 If the bad deploy also ran a **database migration**, the newer tables are still there. Most migrations only add things and the old code ignores them. If one did
-not, restore the nightly backup (section 12) or run `php artisan migrate:rollback --step=1` *before* checking out the old commit. Do this on a quiet moment.
+not, restore the nightly backup (section 12) or roll the last migration back *before* checking out the old commit. Do this on a quiet moment.
+
+Since Phase 14.1 production refuses the destructive artisan commands (`migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback`, `db:wipe`), so a plain
+`php artisan migrate:rollback --step=1 --force` stops with "This command is prohibited from running in this environment" (`AppServiceProvider::configureDestructiveCommands`; there is no flag that
+lifts it in production, on purpose). When you really mean it, say so for that one command, with the environment named on the command line and never in `.env`:
+
+```bash
+APP_ENV=staging php artisan migrate:rollback --step=1 --force   # break-glass: the guard only watches "production" and a local machine; take a backup first (section 12)
+```
 
 ## 14. Replacing the placeholder logo, icons and sounds
 
@@ -355,8 +363,10 @@ Leave it empty to run without analytics: no script, no notice, no cookie.
   query string, with the route name as its title and only the *origin* of the referrer. Events carry only counts, slugs and language codes: never a nickname, e-mail, user id, guest token or code.
 - **Not on the admin.** `/admin` never loads it.
 - **Events** (GA4 > Reports > Engagement > Events): `room_created` (difficulty, question_count, categories_count), `subcategory_selected` (parent_category, subcategory: slugs), `game_started`
-  (player_count, question_count, difficulty, language), `player_joined` (language), `game_finished` (player_count, question_count, duration_seconds, rounded to 10 s), `play_again_clicked`,
-  `language_switched` (to), `sign_up`, `login`. Each fires once.
+  (player_count, question_count, difficulty, language), `player_joined` (language), `game_finished` (player_count, player_bucket, mode, question_count, duration_seconds, rounded to 10 s), `rematch_clicked`
+  (named `play_again_clicked` before Phase 14),
+  `language_switched` (to), `sign_up`, `login`, and the funnel's `demo_started`, `demo_finished`, `host_signup`, `share_clicked` (surface, method) and `join_page_viewed`. Each fires once. Demo games send
+  only `demo_started` / `demo_finished`, never the real-game events, and nothing is ever sent about the demo's bots. The dashboard's **Funnel** widget is computed from the database, not from GA.
 
 **To do in the Google Analytics dashboard (Lamma cannot do these)**
 
@@ -399,3 +409,35 @@ Phase 9. Besides a nickname a player can take a selfie with the phone's front ca
   Analytics. The admin panel's room page has a **Players** tab with every player's thumbnail and a **Remove photo** action, for moderation only.
 - **Upgrade from before Phase 9:** `deploy.sh` needs no change. `migrate --force` adds `avatar_path` and `avatar_updated_at` to `room_players`; rooms created earlier have photos on
   by default (nobody has a photo in them). `crontab`/`/etc/cron.d/lamma` needs no change either (the scheduler already runs every minute; `lamma:prune` became hourly in code).
+
+## 19. The demo and the share card (Phase 14)
+
+- **What it is:** `/demo` starts a game for someone with no account: the big screen is a browser holding an encrypted, httpOnly cookie (`lamma_demo_host`, a day), the room has two bots, Sara and
+  Karim, and it is deleted by `lamma:prune` two hours after it started (`lamma.demo.lifetime_hours`). Two limits on demos started in an hour (Phase 14.1): **30 per IP address** (`lamma.demo.per_ip_per_hour`: generous, because a school, an office or a mobile carrier puts many people behind one
+  address) and **5 per demo-host cookie** (`lamma.demo.per_cookie_per_hour`: one browser has no reason to start more; the IP limit is what catches someone who clears their cookies). Both show the same
+  "Please try again in N minutes" message, the longer wait of the two. They live in the cache (Redis), so a `cache:clear` resets them; behind a proxy make sure `TrustProxies` gives the real client
+  address (it trusts only 127.0.0.1 by default), or every visitor shares one IP and the 30 is shared by everybody.
+- **The bots no longer need the queue worker** (Phase 14.1). Each bot's answer is planned when the question opens (the `bot_plans` table) and queued as a delayed `BotAnswer` job, and the host screen's
+  2-second poll (`GameEngine::tick()`) answers for any bot whose moment has passed, so with the worker stopped Sara and Karim still answer (up to two seconds late). With the worker running the job answers first.
+  `deploy.sh` still restarts the workers; `lamma:doctor` still fails on a sync queue.
+- **Deploy:** one new migration (`2026_11_09_090000_add_demo_rooms`: `rooms.is_demo`, `rooms.host_token_hash`, `room_players.is_bot`, the `demo_stats` table). Restart the queue workers and Reverb (the
+  `deploy.sh` run does): there is a new job class and a new channel guard. No nginx change. Rooms and players from before the migration are real ones (`is_demo` and `is_bot` default to false).
+- **Environment:** `LAMMA_LANDING_FREE_LINE` (default true) shows or hides the line under the landing page's Host button that says hosting and playing are free. Nothing else is new.
+- **Replace `public/brand/og-image.png`** with the official 1200x630 picture (it is the placeholder drawn from our placeholder logo: its source is `docs/design/og-image-source.html`). It is the picture
+  WhatsApp, X, Facebook and Telegram show for a link to `/`, `/join` and `/demo`; `lamma:doctor` lists it among the placeholders. The 1200x630 size and under 300 KB keep chat apps happy.
+- **The how-it-works clip is optional:** put `how-it-works.mp4` in a folder called `media` inside the site's `public` folder (and, if you like, `how-it-works.jpg` / `.png` / `.webp` as the poster and `how-it-works.en.vtt` / `how-it-works.ar.vtt` as
+  captions) on the server and the landing page's **See how it works** opens it in a dialog. Files in that folder are not touched by a deploy (`git pull` leaves untracked files alone); commit them if
+  you want them in the repository.
+- **Nicknames:** the list is `resources/blocklist/nicknames.php` (the header says how to extend it). After a change, `php artisan config:clear` (`deploy.sh` re-caches the config).
+
+## 20. The follow-ups (Phase 14.1)
+
+- **Two new migrations**, run by `deploy.sh` (`2026_11_10_090000_create_bot_plans_table`: the demo bots' plans, one row per bot per question, removed with the room; `2026_11_10_090100_create_nickname_refusals_table`: one row per
+  day with a COUNT of refused nicknames, never a word). Restart the queue workers and Reverb as usual (`deploy.sh` does): `GameEngine`, `Bots` and the broadcasting auth changed.
+- **Behind the proxy, the channel auth now reads one request header** (`X-Lamma-Role: host`, sent by the big screen's Echo). nginx passes request headers through by default; nothing to configure. It grants nothing on its own:
+  the server only believes it for the room's own host.
+- **New settings in `config/lamma.php`** (no environment variable; change them there if you must): `number_question_extra_seconds` (5), `reveal_seconds` (5), `reveal_seconds_long` (8), `demo.per_ip_per_hour` (30),
+  `demo.per_cookie_per_hour` (5). `demo.rooms_per_ip_per_hour` is gone.
+- **The destructive-command guard is on in production** (and on a development machine unless `LAMMA_ALLOW_DESTRUCTIVE=true` is in its `.env`). Do **not** put that variable in the server's `.env`: it does nothing there, on purpose.
+  A rollback is the one-off command in section 13. `lamma:backup-local` is for a development machine; the server's backups are `deploy/backup.sh` (section 12).
+- **Nothing else to do on the server.** The demo's bots no longer need the worker, but keep it running: it makes them answer on time and runs the game's own timers.

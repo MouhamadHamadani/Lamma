@@ -57,4 +57,25 @@ return [
     ['hard', 'أي لاعب بريطاني فاز بويمبلدون عام 1936 وكان آخر بريطاني يفوز بها لعقود طويلة؟', 'Which British player won Wimbledon in 1936 and was the last British man to do so for decades?', ['فريد بيري|Fred Perry', 'تيم هنمان|Tim Henman', 'بوني بيدلتون|Bunny Austin', 'هنري كوشيه|Henri Cochet']],
     ['hard', 'على اسم أي أمريكي سُمّيت كأس ديفيس؟', 'After which American is the Davis Cup named?', ['دوايت ديفيس|Dwight Davis', 'جيفرسون ديفيس|Jefferson Davis', 'بيل ديفيس|Bill Davis', 'جو ديفيس|Joe Davis']],
     ['hard', 'ما اسم الملعب الرئيسي في رولان غاروس؟', 'What is the main court at Roland Garros called?', ['ملعب فيليب شاترييه|Court Philippe-Chatrier', 'ملعب آرثر آش|Arthur Ashe Stadium', 'ملعب رود لايفر|Rod Laver Arena', 'ملعب سنتر كورت|Centre Court']],
+
+    // ---- Phase 15 hard-tier pass: 4 more hard (now 20) ----
+    ['hard', 'أي لاعبة تونسية وصلت إلى نهائيَّي ويمبلدون وأمريكا المفتوحة في عام 2022؟', 'Which Tunisian player reached both the Wimbledon and US Open women\'s finals in 2022?', ['أنس جابر|Ons Jabeur', 'إيغا شفيونتيك|Iga Świątek', 'إيلينا ريباكينا|Elena Rybakina', 'كوكو غوف|Coco Gauff']],
+    ['hard', 'أي لاعب ألماني أصبح أصغر بطل لويمبلدون للرجال، وكان عمره 17 عاماً عام 1985؟', 'Which German player became the youngest men\'s Wimbledon champion, at 17, in 1985?', ['بوريس بيكر|Boris Becker', 'ميشائيل شتيش|Michael Stich', 'تومي هاس|Tommy Haas', 'ألكسندر زفيريف|Alexander Zverev']],
+    ['hard', 'أي أمريكي أكمل «الغراند سلام الذهبي» على مدى مسيرته بفوزه بفرنسا المفتوحة 1999 بعد ذهبية أولمبياد 1996؟', 'Which American completed the "career Golden Slam" by winning the 1999 French Open, after Olympic gold in 1996?', ['أندريه أغاسي|Andre Agassi', 'بيت سامبراس|Pete Sampras', 'جيم كورييه|Jim Courier', 'آندي روديك|Andy Roddick']],
+    ['hard', 'أي لاعب بريطاني فاز ببطولة ويمبلدون للرجال عام 2013 وكان أول بريطاني يفعلها منذ فريد بيري عام 1936؟', 'Which British player won the Wimbledon men\'s title in 2013, the first Briton to do so since Fred Perry in 1936?', ['آندي موراي|Andy Murray', 'تيم هينمان|Tim Henman', 'غريغ روزيدسكي|Greg Rusedski', 'دان إيفانز|Dan Evans']],
+
+    // ---- Phase 15 fill-up: 4 more easy and 4 more medium, so the subcategory reaches 20 / 20 / 20 ----
+    ['easy', 'ماذا نسمّي الصفر في نظام احتساب النقاط في التنس؟', 'What is zero called in tennis scoring?', ['لوف|Love', 'ديوس|Deuce', 'ليت|Let', 'فولت|Fault']],
+    ['easy', 'ما الأداة التي يضرب بها اللاعب الكرة في التنس؟', 'What does a player use to hit the ball in tennis?', ['المضرب|A racket', 'العصا|A stick', 'المطرقة|A mallet', 'المجداف|A paddle']],
+    ['easy', 'في أي مدينة تقام بطولة ويمبلدون؟', 'In which city is the Wimbledon tournament held?', ['لندن|London', 'باريس|Paris', 'نيويورك|New York', 'ملبورن|Melbourne']],
+    ['easy', 'ما النقطة التي تلي 15 و30 في لعبة التنس؟', 'What score comes after 15 and 30 in a tennis game?', ['40', '45', '50', '35']],
+    ['medium', 'أي لاعبة أمريكية فازت بـ23 لقباً فردياً في البطولات الأربع الكبرى بين 1999 و2017؟', 'Which American player won 23 Grand Slam singles titles between 1999 and 2017?', ['سيرينا ويليامز|Serena Williams', 'فينوس ويليامز|Venus Williams', 'ليندسي ديفنبورت|Lindsay Davenport', 'جينيفر كابرياتي|Jennifer Capriati']],
+    ['medium', 'أي بطولة من البطولات الأربع الكبرى تُقام أولاً في السنة؟', 'Which of the four Grand Slam tournaments is held first in the year?', ['أستراليا المفتوحة|The Australian Open', 'فرنسا المفتوحة|The French Open', 'ويمبلدون|Wimbledon', 'أمريكا المفتوحة|The US Open']],
+    ['medium', 'أي بطولة من البطولات الأربع الكبرى تُقام آخراً في السنة؟', 'Which of the four Grand Slam tournaments is held last in the year?', ['أمريكا المفتوحة|The US Open', 'ويمبلدون|Wimbledon', 'فرنسا المفتوحة|The French Open', 'أستراليا المفتوحة|The Australian Open']],
+    ['medium', 'من أي بلد جاء اللاعب نوفاك ديوكوفيتش؟', 'Which country is the player Novak Djokovic from?', ['صربيا|Serbia', 'كرواتيا|Croatia', 'سلوفينيا|Slovenia', 'بلغاريا|Bulgaria']],
+
+    // ---- Phase 15 margin ----
+    ['easy', 'ماذا نسمّي الخط الذي يقع في نهاية كل جانب من ملعب التنس؟', 'What is the line at the back of each side of a tennis court called?', ['الخط الخلفي (البيسلاين)|The baseline', 'خط الشبكة|The net line', 'خط الجانب|The sideline', 'خط الإرسال|The service line']],
+    ['medium', 'بأي اسم رسمي تُعرف بطولة ويمبلدون؟', 'By what official name is the Wimbledon tournament known?', ['البطولات (ذا تشامبيونشيبس)|The Championships', 'كأس لندن|The London Cup', 'الجائزة الكبرى|The Grand Prize', 'الماسية|The Diamond Open']],
+    ['hard', 'ما اسم الملعب الرئيسي في نادي عموم إنجلترا للتنس في ويمبلدون؟', 'What is the main court at the All England Club in Wimbledon called?', ['الملعب المركزي (سنتر كورت)|Centre Court', 'ملعب رقم 1|Court Number One', 'ملعب الملكة|The Queen\'s Court', 'ملعب النصر|Victory Court']],
 ];

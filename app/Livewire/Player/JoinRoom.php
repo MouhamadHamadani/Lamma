@@ -70,7 +70,7 @@ class JoinRoom extends Component
         $photo = $this->photo instanceof TemporaryUploadedFile && $this->photosOn() ? $this->photo : null;
 
         try {
-            $joiner->join($this->code, $this->nickname, $this->language, $photo);
+            $joined = $joiner->join($this->code, $this->nickname, $this->language, $photo);
         } catch (JoinException $e) {
             $this->addError($e->field, $e->getMessage());
 
@@ -78,7 +78,10 @@ class JoinRoom extends Component
         }
 
         $this->discardUpload();
-        Analytics::flash('player_joined', ['language' => $this->language]);
+        // Real games only: a demo is counted by its own events.
+        if (! $joined->room->is_demo) {
+            Analytics::flash('player_joined', ['language' => $this->language]);
+        }
 
         return $this->redirectRoute('play', ['room' => $this->code]);
     }
@@ -142,6 +145,8 @@ class JoinRoom extends Component
             $this->photoUrl = null;
         }
 
-        return view('livewire.player.join-room', ['photosOn' => $photosOn])->title(__('Join a game'));
+        // A link to the join page is pasted into chats: it carries the share tags (head.blade.php). The room code is in the query string, never in them.
+        return view('livewire.player.join-room', ['photosOn' => $photosOn])->title(__('Join a game'))
+            ->layoutData(['share' => true, 'shareDescription' => __('Type the code shown on the big screen.')]);
     }
 }
