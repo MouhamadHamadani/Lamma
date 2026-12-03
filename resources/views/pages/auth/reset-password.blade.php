@@ -19,6 +19,6 @@
             passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
         />
 
-        <x-lamma.button type="submit" size="lg" class="w-full" data-test="reset-password-button">{{ __('Reset password') }}</x-lamma.button>
+        <x-lamma.button type="submit" class="w-full" data-test="reset-password-button">{{ __('Reset password') }}</x-lamma.button>
     </form>
 </x-layouts::auth>

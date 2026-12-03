@@ -75,7 +75,7 @@ new #[Layout('layouts::lamma'), Title('Profile settings')] class extends Compone
         $user = Auth::user();
 
         if ($user->hasVerifiedEmail()) {
-            $this->redirectIntended(default: route('me.games', absolute: false));
+            $this->redirectIntended(default: route('me.home', absolute: false));
 
             return;
         }
@@ -101,9 +101,9 @@ new #[Layout('layouts::lamma'), Title('Profile settings')] class extends Compone
 <x-pages::settings.layout current="profile" :subtitle="__('Manage your profile and account settings')">
     <x-lamma.card :title="__('Profile')" :description="__('Update your name and email address')">
         <form wire:submit="updateProfileInformation" class="flex flex-col gap-5">
-            <x-lamma.field name="name" wire:model="name" :value="$name" dir="auto" :label="__('Name')" required autocomplete="name" />
+            <x-lamma.field name="name" wire:model="name" :value="$name" size="sm" dir="auto" :label="__('Name')" required autocomplete="name" />
 
-            <x-lamma.field name="email" type="email" wire:model="email" :value="$email" :label="__('Email address')" required autocomplete="email">
+            <x-lamma.field name="email" type="email" wire:model="email" :value="$email" size="sm" :label="__('Email address')" required autocomplete="email">
                 @if ($this->hasUnverifiedEmail)
                     <p class="text-sm text-ink-muted">
                         {{ __('Your email address is unverified.') }}
@@ -125,7 +125,7 @@ new #[Layout('layouts::lamma'), Title('Profile settings')] class extends Compone
             </div>
 
             <div class="flex flex-wrap items-center gap-4">
-                <x-lamma.button type="submit" data-test="update-profile-button">{{ __('Save') }}</x-lamma.button>
+                <x-lamma.button type="submit" size="sm" data-test="update-profile-button">{{ __('Save') }}</x-lamma.button>
 
                 <p role="status" class="flex items-center gap-1.5 text-[15px] font-semibold text-teal-800" data-test="saved">
                     @if ($saved)

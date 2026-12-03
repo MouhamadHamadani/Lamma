@@ -102,7 +102,7 @@ it('plays a closest-number round: a number typed in Arabic digits, the host wait
 
     $hostScreen = visit('/login')->withLocale('en')->resize(1280, 720);
     $hostScreen->type('[name=email]', $host->email)->type('[name=password]', 'password')->click('[data-test=login-button]');
-    qtWait($hostScreen, "location.pathname === '/me/games'", 15, 'the host login');
+    qtWait($hostScreen, "location.pathname === '/me'", 15, 'the host login');
 
     $phone = visit("/join?code={$code}")->withLocale('en')->resize(390, 844);
     $phone->type('[data-test=nickname-input]', 'Sara')->click('[data-test=join-button]');

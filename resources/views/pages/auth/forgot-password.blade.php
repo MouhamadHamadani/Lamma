@@ -8,7 +8,7 @@
 
         <x-lamma.field name="email" type="email" :label="__('Email address')" required autofocus autocomplete="email" placeholder="email@example.com" />
 
-        <x-lamma.button type="submit" size="lg" class="w-full" data-test="email-password-reset-link-button">{{ __('Email password reset link') }}</x-lamma.button>
+        <x-lamma.button type="submit" class="w-full" data-test="email-password-reset-link-button">{{ __('Email password reset link') }}</x-lamma.button>
     </form>
 
     <p class="text-center text-[15px] text-ink-muted">

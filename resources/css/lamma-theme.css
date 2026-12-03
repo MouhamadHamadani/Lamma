@@ -1,58 +1,138 @@
 /*
- * Lamma · لمّة — design tokens for Tailwind CSS v4
- * Import in resources/css/app.css after `@import "tailwindcss";`
- *   @import "./lamma-theme.css";
- * Fonts (add to the <head> of the app layout):
- *   <link rel="preconnect" href="https://fonts.googleapis.com">
- *   <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+ * Lamma · لمّة — design tokens for Tailwind CSS v4 (the "Hum" look, Phase 16A)
+ * Imported by resources/css/app.css after `@import "tailwindcss";`. Fonts are self-hosted at build time (see `fonts` in vite.config.js): there is no Google Fonts link.
+ *
+ * Surfaces (docs/design/HANDOFF.md, "Surfaces: card stock"): paper with grain and fibre, cards with a soft shadow, controls that are card stock pressed
+ * into the page (a 2px navy ring plus a hard bottom edge that shrinks when you press). The old "sticker" utilities at the bottom are DEPRECATED:
+ * only the live game screens still use them until Phase 16B.
  */
 
 @theme {
-  /* Brand */
+  /* Brand (names unchanged since Phase 1; cream = the mockups' "paper", navy = "ink", coral-700 = "coral-deep") */
   --color-coral: #FF5A5F;      /* primary: main buttons, answer A, Arabic wordmark */
-  --color-coral-700: #C2343A;  /* coral as TEXT on light (eyebrows, links, "Close room") — passes 4.5:1 */
+  --color-coral-700: #C2343A;  /* coral as TEXT on light (links, errors, "Close room") and the edge under coral fills: passes 4.5:1 */
   --color-sun: #FFC23C;        /* accent: answer C, timers, highlights, CTA on navy */
   --color-teal: #2EC4B6;       /* accent: answer B, Ready / correct states */
   --color-teal-800: #0E6E66;   /* teal as TEXT on light */
-  --color-navy: #1B1F4B;       /* text, outlines, sticker shadows, answer D, dark panels */
+  --color-navy: #1B1F4B;       /* text, rings, answer D, dark panels */
   --color-navy-700: #2B3066;   /* rows / chips on navy */
   --color-navy-600: #353B7A;   /* highlighted row on navy */
-  --color-navy-900: #0E1030;   /* sticker shadow on navy surfaces */
-  --color-cream: #FFF7EC;      /* page background, English wordmark fill, text on navy */
+  --color-navy-900: #0E1030;   /* the edge under a navy fill */
+  --color-cream: #FFF7EC;      /* the page (paper), English wordmark on navy, text on navy */
+
+  /* Hum additions: the shades the two mockups introduce */
+  --color-paper-2: #FBEBD3;    /* a band or a pressed-in well on the page (segmented control, table row hover) */
+  --color-paper-3: #F3DDBC;    /* a deeper paper: skeleton bars, the torn strip on the landing page */
+  --color-rule-soft: #EADBC3;  /* the hairline between table rows */
+  --color-card: #FFFBF4;       /* a card: the page's paper a little lighter */
+  --color-edge: #E4D2B4;       /* the bottom edge under a plain (cream) control; also a 1px rule */
+  --color-sun-deep: #D9A01F;   /* the edge under a sun fill */
+  --color-teal-deep: #1F8F85;  /* the edge under a teal fill */
 
   /* Neutrals */
-  --color-ink-muted: #4B4F75;  /* body copy on cream/white */
+  --color-ink-muted: #4B4F75;  /* body copy on cream/white, input borders */
   --color-ink-subtle: #5B5F82; /* captions, hints, disabled text */
   --color-ink-on-dark: #D5D7EA;/* body copy on navy */
-  --color-line: #F0E3CF;       /* card borders, dividers, input borders */
-  --color-line-strong: #C9BBA3;/* dashed placeholders, disabled borders, unchecked rings */
+  --color-line: #F0E3CF;       /* soft borders, dividers (game screens) */
+  --color-line-strong: #C9BBA3;/* dashed placeholders, unchecked rings */
 
-  /* Tints (soft backgrounds — keep the page calm; full-strength brand colours only on buttons, answers, logo) */
+  /* Tints (soft backgrounds: category tiles, icon wells, avatars, selected states) */
   --color-tint-teal: #E0F6F3;
   --color-tint-coral: #FFE6E4;
   --color-tint-sun: #FFF0CC;
   --color-tint-navy: #E7E8F3;
 
-  /* Type */
-  --font-display: 'Baloo Bhaijaan 2', system-ui, sans-serif; /* headings, numbers, answers, wordmark — weight 700/800 */
-  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif; /* body, labels, inputs — 400–700 */
+  /* Type: display (Baloo Bhaijaan 2) at 700/800 for headings and numbers only; body (IBM Plex Sans Arabic) at 400 and 600 for everything else */
+  --font-display: 'Baloo Bhaijaan 2', 'IBM Plex Sans Arabic', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
 
   /* Radii */
   --radius-chip: 999px;
-  --radius-input: 14px;
-  --radius-btn: 16px;
+  --radius-input: 12px;
+  --radius-btn: 14px;
   --radius-tile: 22px;
-  --radius-card: 28px;
+  --radius-card: 24px;
   --radius-panel: 32px;
 
-  /* Sticker shadows (hard offset, no blur) */
+  /* Shadows */
+  --shadow-soft: 0 10px 30px rgb(27 31 75 / 0.06);
+  --shadow-card: 0 1px 2px rgb(27 31 75 / 0.08), 0 14px 30px -16px rgb(27 31 75 / 0.35);
+
+  /* DEPRECATED (Phase 16A): the sticker shadows, used by the live game screens until Phase 16B */
   --shadow-sticker-sm: 3px 3px 0 var(--color-navy);
   --shadow-sticker: 4px 4px 0 var(--color-navy);
   --shadow-sticker-lg: 6px 6px 0 var(--color-navy);
-  --shadow-soft: 0 10px 30px rgb(27 31 75 / 0.06);
 }
 
-/* The Lamma "sticker": thick navy outline + hard offset shadow. Use on primary buttons, answer tiles, room-code letters, highlighted cards. */
+:root {
+  /* The two paper textures, inline so there is no network request: a fine grain and a faint horizontal fibre. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --hi: rgb(255 255 255 / 0.35);
+}
+
+/* The page: cream paper with grain and fibre. Flat colour (no `paper`) where confetti, timers or a navy/teal screen need to stay crisp. */
+@utility paper {
+  background-color: var(--color-cream);
+  background-image: var(--grain), var(--fibre);
+}
+
+/* A card: radius 24, grain and fibre, a soft shadow, no outline. */
+@utility card-surface {
+  background-color: var(--color-card);
+  background-image: var(--grain), var(--fibre);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* A section opens with a 2px navy rule. */
+@utility rule-top {
+  border-block-start: 2px solid var(--color-navy);
+  padding-block-start: 1rem;
+}
+
+/*
+ * Card stock that presses (HANDOFF "Surfaces"): radius 14, no outline; an inset 2px ring plus a hard bottom edge. Hover lifts 1px and the edge grows to 6px, active presses
+ * 3px and the edge shrinks to 1px. 120ms, transform (translate) and box-shadow only. Set the edge with --edge-color (and --ring-color); --edge-rest is the resting height
+ * (0 = no edge, as on a quiet button). Disabled: 55%, no edge, no lift. The reduced-motion block in app.css removes the lift and the press.
+ */
+@utility card-stock {
+  --edge-rest: 4px;
+  --edge: var(--edge-rest);
+  --edge-color: var(--color-edge);
+  --ring-color: var(--color-navy);
+  position: relative;
+  border-radius: var(--radius-btn);
+  box-shadow: inset 0 0 0 2px var(--ring-color), 0 var(--edge) 0 0 var(--edge-color);
+  transition: translate 120ms var(--ease-snap), box-shadow 120ms var(--ease-snap), background-color 120ms var(--ease-snap);
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    --edge: calc(var(--edge-rest) * 1.5);
+    translate: 0 -1px;
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    --edge: calc(var(--edge-rest) / 4);
+    translate: 0 3px;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    --edge: 0px;
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* Outlined wordmark: DEPRECATED name kept for the template; in the Hum look the wordmark is flat (no stroke, no shadow). */
+@utility wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* DEPRECATED (Phase 16A, removed in 16B): the sticker. Thick navy outline + hard offset shadow, still on the live game screens. */
 @utility sticker {
   border: 3px solid var(--color-navy);
   box-shadow: var(--shadow-sticker);
@@ -65,20 +145,9 @@
   border: 3px solid var(--color-navy);
   box-shadow: var(--shadow-sticker-lg);
 }
-/* Press feedback: the sticker "pushes down" into its shadow */
 @utility sticker-press {
   transition: transform 120ms ease-out, box-shadow 120ms ease-out;
   &:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--color-navy); }
-}
-
-/* Outlined wordmark (English: cream fill; Arabic: coral fill) */
-@utility wordmark {
-  font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 1;
-  -webkit-text-stroke: 0.17em var(--color-navy);
-  paint-order: stroke fill;
-  text-shadow: 0.1em 0.1em 0 var(--color-navy);
 }
 
 /* Arabic typography: never track or uppercase Arabic — it breaks letter joining */

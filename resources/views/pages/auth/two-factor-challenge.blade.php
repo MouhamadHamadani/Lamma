@@ -58,7 +58,7 @@
                         />
                     </div>
 
-                    <x-lamma.button type="submit" size="lg" class="w-full">{{ __('Continue') }}</x-lamma.button>
+                    <x-lamma.button type="submit" class="w-full">{{ __('Continue') }}</x-lamma.button>
                 </div>
 
                 <p class="mt-5 text-center text-sm text-ink-muted">

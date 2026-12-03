@@ -444,6 +444,29 @@ Run the content seeder first (`php artisan db:seed --class=ContentSeeder`, or `m
 | ☐ | **Landing page.** The six example categories are top-level ones (General Knowledge, Science, Geography, History, Sports, Food & Drink), not Football or Lebanon & Levant. | LandingTest |
 | ☐ | **Not repeating.** Play two 10-question games in a row with the same players on Football (Mixed): the second game has no question from the first. | QuestionPickerTest |
 
+## 26. The Hum look outside the game (Phase 16A)
+
+One laptop (1440 px wide) and one phone, or a browser window dragged to about 390 px. Every step in **Arabic and in English**: switch with the language button in the header. Log in as a host who has hosted at least one game; for the empty states use a brand-new account. The live game screens are not part of this phase.
+
+| ☐ | Step and what to expect | Auto |
+| --- | --- | --- |
+| ☐ | **Landing page, laptop.** Paper background with a faint texture, a torn edge under the hero and above the navy closing block, coral and teal answer tiles you can press, the join box with a six-character code field. Nothing scrolls sideways; resize the window from 1920 down to 320 px and the page just reflows. | LandingHumTest, HumPagesTest (browser) |
+| ☐ | **Landing page, phone.** The bar shows the small logo, the language button and a menu button (and the account button when logged in); the menu opens, lists the sections and closes with Escape. Type a code into the join box and press the button: you land on the join page with the code filled in. **Host a game** and **Try a demo** both work. | LandingHumTest |
+| ☐ | **Language button.** It shows the **other** language, flips the whole page (right to left in Arabic) and keeps you on the page you were on, query string included (try it on **My games > Played**). | HumPagesTest (browser) |
+| ☐ | **Log in.** Flat navy panel with the logo and one line on the left (a slim navy header on a phone), the form on paper on the right. Wrong password shows a message under the field in coral, nothing jumps. Log in: you land on the **dashboard** (`/me`), not on a games list. **Sign up** and **Log in** switch with the control at the top of the form. | AuthScreensTest, HumPagesTest (browser) |
+| ☐ | **Forgot and reset password.** Ask for a link: the page says it was sent (whether or not the address has an account). Open the email: cream page, white card, coral button with navy text, in the language of the account. The button works and the new password logs you in. | ResetPasswordEmailTest |
+| ☐ | **Dashboard with an open room.** The greeting uses your name. The **Your open room** card shows the state (**In the lobby** or **Playing**), the join address and code and how many players are ready, with **Resume host screen** and **Close room**; **Close room** asks first (**Keep it open** or Escape puts everything back, the focus returns to the button that asked). | DashboardTest, HumPagesTest (browser) |
+| ☐ | **Dashboard without an open room.** The open-room card says **No open room**; the **Start a new game** card (categories, number of questions, time per question, difficulty, big-screen language) and the join box are there. **Create room** makes a room with the same rules the full form would give those choices and takes you to its lobby; **More options** opens the full form. With a room already open, the card says to close it first and does not create a second one. | DashboardTest |
+| ☐ | **Games hosted table and Host again.** **Games you hosted** lists your last games (date, room code, categories, players, winner). **Host again** on a row creates a new room with the same setup and opens its lobby. With a room already open the buttons are off and the table says to close it first. A new account sees **No games hosted yet** with **Start a new game**, not a blank table. | DashboardTest |
+| ☐ | **Loading and error states.** Throttle the network (or stop the database for a moment): each card shows a skeleton while it loads and, if it fails, a message with **Try again** that works once the problem is gone. | DashboardTest |
+| ☐ | **Past games tabs.** **My games** has two tabs: **Hosted** (10 per page) and **Played**. The tab is in the address (`?tab=played`), a reload keeps it, the browser's back button goes back to the other tab, and the page links keep the tab. An unknown tab falls back to Hosted. | MyGamesTest, AccountAreaTest |
+| ☐ | **Settings.** Profile, security and the delete-account dialog use the new fields, buttons and dialog; the column is about 640 px wide on a laptop. Save the profile, change the password, open and close the delete dialog: same behaviour as before, errors in coral under the field. | AccountAreaTest, HumComponentsTest |
+| ☐ | **A page that does not exist** (`/nope`). Paper page, the logo, a large rounded **404** tile, one line, a **Back to home** button and the language switch. Switch language: the message flips. Stop the database and open it again: it still renders. | ErrorPagesTest |
+| ☐ | **Keyboard only.** On the dashboard press Tab from the top: logo, the three tabs, the language button, the account menu, then the page. Every stop shows a **navy ring** around it (3 px, offset); Enter on a button does what a click does; Escape closes the account menu and the confirm. | HumPagesTest (browser) |
+| ☐ | **Touch.** On a real phone every control is easy to hit (they are at least 44 px with the hit area), the buttons press down on tap and come back, and nothing is hidden behind the keyboard when a field has the focus. | *phone* |
+| ☐ | **Reduced motion.** Turn on "reduce motion" in the system settings: buttons no longer lift or press, nothing slides. | HumComponentsTest |
+| ☐ | **Admin.** Open `/admin`: the primary colour is coral, the font is IBM Plex Sans Arabic, the logo mark is the new one. (The wordmark is still the old drawing until a new kit file is chosen; see the Phase 16A report.) | – |
+
 ## Sign-off
 
 | Area | Result | Notes |
@@ -473,5 +496,6 @@ Run the content seeder first (`php artisan db:seed --class=ContentSeeder`, or `m
 | 23 Demo, landing, nicknames, share card | | |
 | 24 Follow-ups (Phase 14.1) | | |
 | 25 Question bank and Lebanon & Levant (Phase 15) | | |
+| 26 The Hum look outside the game (Phase 16A) | | |
 
 Tester: ______________  Date: ______________  Build / commit: ______________

@@ -64,7 +64,7 @@ it('plays one vote round: live counts on the host, a locked vote on the phone, t
 
     $hostScreen = visit('/login')->withLocale('en')->resize(1280, 720);
     $hostScreen->type('[name=email]', $host->email)->type('[name=password]', 'password')->click('[data-test=login-button]');
-    vbWait($hostScreen, "location.pathname === '/me/games'", 15, 'the host login');
+    vbWait($hostScreen, "location.pathname === '/me'", 15, 'the host login');
 
     $phone = visit("/join?code={$code}")->withLocale('en')->resize(390, 844);
     $phone->type('[data-test=nickname-input]', 'Sara')->click('[data-test=join-button]');
@@ -122,7 +122,7 @@ it('does not scroll on the create-room Vote setup, nor on the vote and its resul
     // A real login: ForgetGuards (on for this file) would drop an actingAs().
     $page = visit('/login')->withLocale('en')->resize($width, $height);
     $page->type('[name=email]', $host->email)->type('[name=password]', 'password')->click('[data-test=login-button]');
-    vbWait($page, "location.pathname === '/me/games'", 15, 'the host login');
+    vbWait($page, "location.pathname === '/me'", 15, 'the host login');
     $page->navigate('/rooms/create');
     vbWait($page, "document.querySelector('[data-test=mode]')", 15, 'the create-room page');
     $page->click('[data-test=mode] button:nth-child(2)');
@@ -153,7 +153,7 @@ it('gives the vote ten more seconds: the host presses +10 s once and both timers
 
     $hostScreen = visit('/login')->withLocale('en')->resize(1280, 720);
     $hostScreen->type('[name=email]', $host->email)->type('[name=password]', 'password')->click('[data-test=login-button]');
-    vbWait($hostScreen, "location.pathname === '/me/games'", 15, 'the host login');
+    vbWait($hostScreen, "location.pathname === '/me'", 15, 'the host login');
 
     $phone = visit("/join?code={$code}")->withLocale('en')->resize(390, 844);
     $phone->type('[data-test=nickname-input]', 'Sara')->click('[data-test=join-button]');

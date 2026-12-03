@@ -44,11 +44,11 @@ new class extends Component {
         x-on:close="$wire.cancel()"
     >
         <form wire:submit="deleteUser" class="flex flex-col gap-5">
-            <x-lamma.field name="password" type="password" wire:model="password" viewable required autocomplete="current-password" :label="__('Password')" />
+            <x-lamma.field name="password" type="password" wire:model="password" size="sm" viewable required autocomplete="current-password" :label="__('Password')" />
 
             <div class="flex flex-wrap justify-end gap-3">
-                <x-lamma.button variant="outline" x-on:click="$el.closest('dialog').close()">{{ __('Cancel') }}</x-lamma.button>
-                <x-lamma.button variant="danger" type="submit" icon="trash" data-test="confirm-delete-user-button">{{ __('Delete account') }}</x-lamma.button>
+                <x-lamma.button variant="quiet" size="sm" x-on:click="$el.closest('dialog').close()">{{ __('Cancel') }}</x-lamma.button>
+                <x-lamma.button variant="danger" size="sm" type="submit" icon="trash" data-test="confirm-delete-user-button">{{ __('Delete account') }}</x-lamma.button>
             </div>
         </form>
     </x-lamma.dialog>

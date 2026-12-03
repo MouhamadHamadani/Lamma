@@ -93,10 +93,10 @@ describe('contrast tokens (HANDOFF section 8: every text colour combination pass
 });
 
 describe('focus', function () {
-    it('shows a 3px sun outline with a 2px offset on keyboard focus only', function () {
+    it('shows a 3px navy outline with a 3px offset on keyboard focus only', function () {
         $css = file_get_contents(resource_path('css/app.css'));
 
-        expect($css)->toContain(':focus-visible')->toContain('outline: 3px solid var(--color-sun)')->toContain('outline-offset: 2px');
+        expect($css)->toContain(':focus-visible')->toContain('outline: 3px solid var(--color-navy)')->toContain('outline-offset: 3px');
     });
 
     it('lists the actions of the results screens in reading order', function () {
@@ -126,8 +126,9 @@ describe('motion (HANDOFF section 7: reduced motion replaces movement with fades
         expect($bare)->toBe([]);
     });
 
-    it('stops the sticker press from sliding under reduced motion', function () {
-        expect(file_get_contents(resource_path('css/app.css')))->toContain('prefers-reduced-motion: reduce')->toContain('.sticker-press { transition: none; }');
+    it('stops the sticker press and the card-stock lift from moving under reduced motion', function () {
+        expect(file_get_contents(resource_path('css/app.css')))->toContain('prefers-reduced-motion: reduce')->toContain('.sticker-press { transition: none; }')
+            ->toContain('.card-stock:hover')->toContain('translate: none');
     });
 });
 

@@ -164,8 +164,8 @@ new class extends Component {
                 <x-lamma.otp name="code" wire:model="code" :label="__('OTP Code')" x-init="$nextTick(() => $el.focus())" />
 
                 <div class="flex gap-3">
-                    <x-lamma.button variant="outline" class="grow" wire:click="resetVerification">{{ __('Back') }}</x-lamma.button>
-                    <x-lamma.button class="grow disabled:cursor-not-allowed disabled:opacity-50" wire:click="confirmTwoFactor" x-bind:disabled="$wire.code.length < 6">{{ __('Confirm') }}</x-lamma.button>
+                    <x-lamma.button variant="quiet" size="sm" class="grow" wire:click="resetVerification">{{ __('Back') }}</x-lamma.button>
+                    <x-lamma.button size="sm" class="grow" wire:click="confirmTwoFactor" x-bind:disabled="$wire.code.length < 6">{{ __('Confirm') }}</x-lamma.button>
                 </div>
             </div>
         @else
@@ -173,7 +173,7 @@ new class extends Component {
                 <x-lamma.error>{{ $message }}</x-lamma.error>
             @enderror
 
-            <div class="mx-auto flex size-56 items-center justify-center rounded-tile border-2 border-line bg-white p-3 sm:size-64" dir="ltr">
+            <div class="mx-auto flex size-56 items-center justify-center rounded-tile border-2 border-rule-soft bg-white p-3 sm:size-64" dir="ltr">
                 @empty($qrCodeSvg)
                     <x-lamma.dots />
                 @else
@@ -181,17 +181,17 @@ new class extends Component {
                 @endempty
             </div>
 
-            <x-lamma.button class="w-full" :disabled="$errors->has('setupData')" wire:click="showVerificationIfNecessary">
+            <x-lamma.button size="sm" class="w-full" :disabled="$errors->has('setupData')" wire:click="showVerificationIfNecessary">
                 {{ $this->modalConfig['buttonText'] }}
             </x-lamma.button>
 
             <div class="flex flex-col gap-3">
-                <div class="flex items-center gap-3 text-[13px] font-semibold text-ink-subtle" aria-hidden="true">
-                    <span class="h-px grow bg-line"></span>{{ __('or, enter the code manually') }}<span class="h-px grow bg-line"></span>
+                <div class="flex items-center gap-3 text-sm text-ink-subtle" aria-hidden="true">
+                    <span class="h-px grow bg-rule-soft"></span>{{ __('or, enter the code manually') }}<span class="h-px grow bg-rule-soft"></span>
                 </div>
 
                 @if (filled($manualSetupKey))
-                    <div class="flex items-stretch overflow-hidden rounded-input border-2 border-line bg-white" dir="ltr" x-data="{
+                    <div class="flex items-stretch overflow-hidden rounded-input border-2 border-ink-muted bg-card" dir="ltr" x-data="{
                         copied: false,
                         async copy() {
                             try {
@@ -208,7 +208,7 @@ new class extends Component {
                             class="min-w-0 grow bg-transparent px-4 py-3 font-mono text-[15px]"
                         >
                         <button
-                            type="button" class="flex w-12 items-center justify-center border-s-2 border-line hover:bg-tint-navy"
+                            type="button" class="flex w-12 items-center justify-center border-s-2 border-ink-muted hover:bg-paper-2"
                             x-on:click="copy()"
                             aria-label="{{ __('Copy setup key') }}"
                         >
@@ -217,7 +217,7 @@ new class extends Component {
                         </button>
                     </div>
                 @else
-                    <div class="flex h-12 items-center justify-center rounded-input border-2 border-line bg-tint-navy"><x-lamma.dots /></div>
+                    <div class="flex h-12 items-center justify-center rounded-input border-2 border-rule-soft bg-paper-2"><x-lamma.dots /></div>
                 @endif
             </div>
         @endif

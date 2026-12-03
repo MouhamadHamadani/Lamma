@@ -36,7 +36,7 @@
                 <x-lamma.confetti :count="3" />
 
                 <div class="relative flex flex-col gap-2.5">
-                    <span class="text-[15px] font-bold uppercase tracking-[1.5px] text-coral-700">{{ __('Join on your phone') }}</span>
+                    <span class="text-[17px] font-semibold text-coral-700">{{ __('Join on your phone') }}</span>
                     <h1 class="font-display text-[clamp(30px,3vw,44px)] font-extrabold leading-tight">
                         {{ __('Go to') }}
                         <span dir="ltr" class="inline-block underline decoration-sun decoration-[.3em] underline-offset-[-.12em] [text-decoration-skip-ink:none]" data-test="join-address">{{ $joinAddress }}</span>

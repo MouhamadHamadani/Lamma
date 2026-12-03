@@ -19,6 +19,6 @@
 
         <x-lamma.field name="password" type="password" :label="__('Password')" viewable required autofocus autocomplete="current-password" :placeholder="__('Password')" />
 
-        <x-lamma.button type="submit" size="lg" class="w-full" data-test="confirm-password-button">{{ __('Confirm') }}</x-lamma.button>
+        <x-lamma.button type="submit" class="w-full" data-test="confirm-password-button">{{ __('Confirm') }}</x-lamma.button>
     </form>
 </x-layouts::auth>

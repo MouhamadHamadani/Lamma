@@ -1,0 +1,265 @@
+/*
+ * The landing page (Phase 16A): the signature pieces of docs/design/v2/landing.html that Tailwind utilities cannot say shortly: the torn paper strips, the four answer tiles
+ * pressed on one, the built host screen and phone (sized in container units so they scale), the language demo and the podium. Everything is prefixed `lp-` and
+ * only used by resources/views/landing.blade.php. Layout, type and spacing are Tailwind in the template.
+ * Rules this file keeps: transform and box-shadow transitions only (120ms), never `transition: all`; nothing animates width, height, top or left; no horizontal overflow
+ * (`overflow-x: clip` on html and body lives in app.css, the torn edges are clip-paths inside their own box); reduced motion removes the lift, the pop and the fades.
+ */
+
+.lp {
+  --lp-gutter: 64px;
+  --lp-gap: 144px;
+  --lp-bar: 72px;
+  --lp-fringe: #fffdf8;
+}
+@media (max-width: 60rem) {
+  .lp { --lp-gutter: 24px; --lp-gap: 96px; --lp-bar: 64px; }
+}
+@media (max-width: 40rem) {
+  .lp { --lp-gutter: 16px; --lp-gap: 72px; }
+}
+
+.lp-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: max(var(--lp-gutter), env(safe-area-inset-left, 0px)) max(var(--lp-gutter), env(safe-area-inset-right, 0px));
+}
+.lp-section { padding-block: var(--lp-gap); }
+.lp [id] { scroll-margin-top: calc(var(--lp-bar) + 24px); }
+
+/* Headings: display face, balanced, never wider than their column. Arabic gets the taller line it needs. */
+.lp-h1, .lp-h2, .lp-h3 { font-family: var(--font-display); font-weight: 800; font-synthesis: none; letter-spacing: -0.01em; line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+.lp-h1 { max-width: 14ch; font-size: clamp(3rem, 6.4vw + 0.5rem, 6.25rem); }
+.lp-h2 { max-width: 30ch; font-size: clamp(2rem, 2.5vw + 1rem, 3.5rem); }
+.lp-h3 { max-width: 40ch; font-size: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); line-height: 1.2; font-weight: 700; }
+:lang(ar) .lp-h1, :lang(ar) .lp-h2 { line-height: 1.3; }
+.lp-lead { max-width: 52ch; font-size: clamp(1.125rem, 0.35vw + 1rem, 1.375rem); line-height: 1.5; color: var(--color-ink-muted); text-wrap: pretty; }
+/* This sheet is not in a cascade layer, so it beats Tailwind's text-* utilities: a lead on the navy close has to be set here, not with a class (ink-muted on navy is 1.5:1). */
+.lp-close .lp-lead { color: var(--color-paper-3); }
+.lp-num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+
+/* ───────── The torn strips: two layers with an irregular top edge, a light fringe under the paper. No layout cost: both fill their own box. ───────── */
+.lp-tear { position: relative; isolation: isolate; }
+.lp-tear::before, .lp-tear::after { content: ''; position: absolute; inset: 0; z-index: -1; }
+.lp-tear::before { background: var(--lp-fringe); clip-path: var(--tear-a); }
+.lp-tear::after { background: var(--grain), var(--fibre), var(--tear-fill); clip-path: var(--tear-b); }
+.lp-strip {
+  --tear-fill: var(--color-paper-3);
+  --tear-a: polygon(0.00% 15px,1.67% 14px,3.33% 15px,5.00% 16px,6.67% 15px,8.33% 13px,10.00% 16px,11.67% 17px,13.33% 14px,15.00% 15px,16.67% 13px,18.33% 14px,20.00% 10px,21.67% 11px,23.33% 15px,25.00% 18px,26.67% 22px,28.33% 25px,30.00% 21px,31.67% 23px,33.33% 26px,35.00% 23px,36.67% 23px,38.33% 23px,40.00% 15px,41.67% 12px,43.33% 13px,45.00% 15px,46.67% 20px,48.33% 22px,50.00% 21px,51.67% 21px,53.33% 18px,55.00% 15px,56.67% 12px,58.33% 11px,60.00% 13px,61.67% 13px,63.33% 12px,65.00% 15px,66.67% 15px,68.33% 18px,70.00% 24px,71.67% 24px,73.33% 23px,75.00% 19px,76.67% 19px,78.33% 13px,80.00% 14px,81.67% 13px,83.33% 16px,85.00% 15px,86.67% 16px,88.33% 17px,90.00% 16px,91.67% 15px,93.33% 17px,95.00% 16px,96.67% 19px,98.33% 18px,100.00% 18px,100% 100%,0 100%);
+  --tear-b: polygon(0.00% 21px,1.67% 20px,3.33% 21px,5.00% 22px,6.67% 21px,8.33% 19px,10.00% 22px,11.67% 23px,13.33% 20px,15.00% 21px,16.67% 19px,18.33% 20px,20.00% 16px,21.67% 17px,23.33% 21px,25.00% 24px,26.67% 28px,28.33% 31px,30.00% 27px,31.67% 29px,33.33% 32px,35.00% 29px,36.67% 29px,38.33% 29px,40.00% 21px,41.67% 18px,43.33% 19px,45.00% 21px,46.67% 26px,48.33% 28px,50.00% 27px,51.67% 27px,53.33% 24px,55.00% 21px,56.67% 18px,58.33% 17px,60.00% 19px,61.67% 19px,63.33% 18px,65.00% 21px,66.67% 21px,68.33% 24px,70.00% 30px,71.67% 30px,73.33% 29px,75.00% 25px,76.67% 25px,78.33% 19px,80.00% 20px,81.67% 19px,83.33% 22px,85.00% 21px,86.67% 22px,88.33% 23px,90.00% 22px,91.67% 21px,93.33% 23px,95.00% 22px,96.67% 25px,98.33% 24px,100.00% 24px,100% 100%,0 100%);
+  padding-block: 64px 40px;
+}
+.lp-close {
+  --tear-fill: var(--color-navy);
+  --tear-a: polygon(0.00% 19px,1.67% 18px,3.33% 23px,5.00% 24px,6.67% 26px,8.33% 23px,10.00% 22px,11.67% 17px,13.33% 18px,15.00% 15px,16.67% 15px,18.33% 12px,20.00% 16px,21.67% 12px,23.33% 15px,25.00% 11px,26.67% 14px,28.33% 10px,30.00% 15px,31.67% 16px,33.33% 18px,35.00% 17px,36.67% 19px,38.33% 17px,40.00% 21px,41.67% 17px,43.33% 16px,45.00% 18px,46.67% 21px,48.33% 23px,50.00% 22px,51.67% 25px,53.33% 24px,55.00% 19px,56.67% 20px,58.33% 19px,60.00% 25px,61.67% 27px,63.33% 26px,65.00% 27px,66.67% 29px,68.33% 24px,70.00% 24px,71.67% 24px,73.33% 22px,75.00% 17px,76.67% 16px,78.33% 12px,80.00% 14px,81.67% 20px,83.33% 25px,85.00% 26px,86.67% 27px,88.33% 26px,90.00% 22px,91.67% 17px,93.33% 17px,95.00% 15px,96.67% 21px,98.33% 20px,100.00% 24px,100% 100%,0 100%);
+  --tear-b: polygon(0.00% 25px,1.67% 24px,3.33% 29px,5.00% 30px,6.67% 32px,8.33% 29px,10.00% 28px,11.67% 23px,13.33% 24px,15.00% 21px,16.67% 21px,18.33% 18px,20.00% 22px,21.67% 18px,23.33% 21px,25.00% 17px,26.67% 20px,28.33% 16px,30.00% 21px,31.67% 22px,33.33% 24px,35.00% 23px,36.67% 25px,38.33% 23px,40.00% 27px,41.67% 23px,43.33% 22px,45.00% 24px,46.67% 27px,48.33% 29px,50.00% 28px,51.67% 31px,53.33% 30px,55.00% 25px,56.67% 26px,58.33% 25px,60.00% 31px,61.67% 33px,63.33% 32px,65.00% 33px,66.67% 35px,68.33% 30px,70.00% 30px,71.67% 30px,73.33% 28px,75.00% 23px,76.67% 22px,78.33% 18px,80.00% 20px,81.67% 26px,83.33% 31px,85.00% 32px,86.67% 33px,88.33% 32px,90.00% 28px,91.67% 23px,93.33% 23px,95.00% 21px,96.67% 27px,98.33% 26px,100.00% 30px,100% 100%,0 100%);
+  padding-block: calc(var(--lp-gap) * 0.7) 64px;
+  margin-block-start: 96px;
+  color: var(--color-cream);
+}
+
+/* ───────── The highlighted word: a marker band under the letters, never a box around them. ─────────
+   The old rule painted a full-height background on an inline span. Baloo Bhaijaan 2 has a very tall content area, so on a two-line headline the second line's box
+   covered the first line's descenders (the "y" of "any") and, in Arabic, its marks. A gradient that fills only the lower part of the content area cannot reach the line above,
+   and the text of its own line always paints on top of its own background. */
+.lp-mark {
+  background: linear-gradient(to bottom, transparent 0 60%, color-mix(in oklab, var(--color-sun) 88%, transparent) 60% 91%, transparent 91% 100%);
+  color: inherit;
+  padding-inline: 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ───────── Hero: the words on one side, a live room on the other ───────── */
+.lp-hero { padding-block: 40px 24px; }
+.lp-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'copy' 'scene' 'join';
+  gap: 40px;
+  align-items: center;
+}
+.lp-hero__copy { grid-area: copy; display: grid; gap: 24px; justify-items: start; min-width: 0; align-self: end; }
+.lp-hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+.lp-hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.lp-h1--hero { max-width: 13ch; font-size: clamp(2.75rem, 11vw, 4.25rem); }
+.lp-hero .lp-lead { max-width: 36ch; }
+.lp-join { grid-area: join; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; max-width: 480px; padding: 16px; text-align: start; align-self: start; }
+@media (min-width: 60rem) {
+  .lp-hero { padding-block: 64px 32px; }
+  .lp-hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: 'copy scene' 'join scene'; column-gap: 72px; row-gap: 32px; }
+  .lp-h1--hero { font-size: clamp(3rem, 3.8vw + 0.5rem, 4.75rem); }
+}
+
+/* The scene: the host screen showing a room code, three players getting ready and a phone beside it. Built, not photographed, so it is the real product's look. */
+.lp-scene { grid-area: scene; position: relative; isolation: isolate; width: 100%; max-width: 700px; margin-inline: auto; padding: 7% 6% 5%; }
+@media (min-width: 60rem) { .lp-scene { margin-block: 8px; } }
+.lp-scene::before, .lp-scene::after { content: ''; position: absolute; z-index: -1; }
+.lp-scene::before { inset-inline-end: 0; inset-block-start: 0; width: 38%; aspect-ratio: 1; border-radius: 50%; background: var(--grain), var(--color-sun); }
+.lp-scene::after { inset-inline-start: 0; inset-block-end: 0; width: 34%; aspect-ratio: 1; border-radius: 24%; rotate: -10deg; background: var(--grain), var(--color-coral); }
+.lp-scene__in { position: relative; }
+.lp-scene .lp-host { box-shadow: 0 0 0 6px var(--color-navy), 0 16px 0 6px var(--color-navy-900); }
+.lp-scene .lp-layer { opacity: 1; transition: none; padding-inline-end: 25cqw; justify-content: center; gap: 3cqw; }
+.lp-scene .lp-pills { margin-block-start: 0; }
+.lp-scene .lp-pl { opacity: 1; transition: none; }
+.lp-scene .lp-code b { width: 14cqw; height: 17.5cqw; font-size: 11cqw; border-radius: 2.2cqw; }
+.lp-scene .lp-note { font-size: 2.3cqw; }
+.lp-scene .lp-pill { font-size: 2.6cqw; }
+.lp-scene .lp-phone { inset-inline-end: -5%; inset-block-end: -13%; width: 28%; rotate: 4deg; box-shadow: 0 0 0 3px var(--color-navy-900), var(--shadow-card); }
+.lp-scene .lp-phone:dir(rtl) { rotate: -4deg; }
+.lp-conf--l { width: 44px; height: 44px; z-index: 2; }
+@media (max-width: 40rem) { .lp-conf--l { width: 30px; height: 30px; } }
+@keyframes lp-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+.lp-scene .lp-phone { animation: lp-bob 6s ease-in-out infinite; }
+.lp-scene .lp-conf { animation: lp-bob 5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) { .lp-scene .lp-phone, .lp-scene .lp-conf { animation: none; } }
+
+/* ───────── The four answer tiles pressed on the strip; tap one and the right one pops to its colour. ───────── */
+.lp-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 1040px; padding-block-start: 16px; }
+@media (max-width: 60rem) { .lp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lp-tile {
+  --edge: 6px;
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 96px; padding-inline: 16px; border: 0; border-radius: 20px;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.5625rem; color: var(--color-navy); cursor: pointer; text-align: start;
+  background: var(--grain), var(--fibre), var(--tc);
+  box-shadow: inset 0 2px 0 var(--hi), 0 var(--edge) 0 0 var(--te);
+  transition: translate 120ms var(--ease-snap), box-shadow 120ms var(--ease-snap), opacity 220ms ease-out;
+}
+@media (max-width: 40rem) { .lp-tile { min-height: 84px; font-size: 1.25rem; padding-inline: 12px; } }
+.lp-tile:hover { --edge: 8px; translate: 0 -2px; }
+.lp-tile:active { --edge: 1px; translate: 0 5px; }
+.lp-tile svg { width: 32px; height: 32px; flex: none; }
+.lp-tile--a { --tc: var(--color-coral); --te: var(--color-coral-700); }
+.lp-tile--b { --tc: var(--color-teal); --te: var(--color-teal-deep); }
+.lp-tile--c { --tc: var(--color-sun); --te: var(--color-sun-deep); }
+.lp-tile--d { --tc: var(--color-navy); --te: var(--color-navy-900); color: var(--color-cream); }
+.lp-tiles.is-open .lp-tile { opacity: 0.35; pointer-events: none; }
+.lp-tiles.is-open .lp-tile.is-right { opacity: 1; --edge: 10px; translate: 0 -6px; }
+.lp-badge {
+  position: absolute; inset-block-start: -16px; inset-inline-start: 50%; translate: -50% 0; padding: 4px 16px; border-radius: 999px;
+  background: var(--color-card); color: var(--color-navy); font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; box-shadow: 0 0 0 2px var(--color-navy);
+}
+.lp-badge:dir(rtl) { translate: 50% 0; }
+.lp-tile .lp-badge { display: none; }
+.lp-tiles.is-open .lp-tile.is-right .lp-badge { display: block; }
+.lp-reveal .lp-badge { display: block; }
+
+/* ───────── The built screens. Everything inside is sized in cqw so the host screen and the phone scale as one picture. ───────── */
+.lp-pin { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 96px; align-items: start; }
+.lp-stage { position: sticky; top: calc(var(--lp-bar) + 40px); }
+@media (max-width: 60rem) {
+  .lp-pin { grid-template-columns: minmax(0, 1fr); gap: 64px; }
+  .lp-stage { top: calc(var(--lp-bar) + 12px); z-index: 20; }
+}
+.lp-panel { min-height: 68svh; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+@media (max-width: 60rem) { .lp-panel { min-height: 40svh; justify-content: flex-start; padding-block: 24px; } }
+.lp-step { width: 48px; height: 48px; border-radius: 999px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.5625rem; background: var(--pc); color: var(--color-navy); box-shadow: 0 3px 0 0 var(--pe); }
+
+.lp-host { position: relative; aspect-ratio: 16 / 10; container-type: inline-size; border-radius: var(--radius-card); background: var(--grain), var(--fibre), var(--color-card); box-shadow: var(--shadow-card); font-family: var(--font-display); overflow: hidden; }
+@media (max-width: 60rem) { .lp-host { aspect-ratio: 16 / 11; } }
+.lp-layer { position: absolute; inset: 0; padding-block: 3.4cqw; padding-inline: 3.4cqw 20cqw; display: flex; flex-direction: column; gap: 2.2cqw; opacity: 0; transition: opacity 220ms ease-out; }
+.lp-stage[data-state='1'] .lp-s1, .lp-stage[data-state='2'] .lp-s2, .lp-stage[data-state='3'] .lp-s3 { opacity: 1; }
+.lp-note { font-family: var(--font-sans); font-size: 2cqw; color: var(--color-ink-muted); text-align: center; }
+.lp-code { display: flex; justify-content: center; gap: 1.6cqw; padding-block: 1cqw; direction: ltr; }
+.lp-code b { width: 11cqw; height: 13.5cqw; display: grid; place-items: center; font-size: 8.4cqw; font-weight: 800; border-radius: 1.8cqw; background: var(--cc); box-shadow: 0 0.8cqw 0 0 var(--ce); rotate: var(--r); }
+.lp-pills { display: flex; justify-content: center; gap: 1.6cqw; margin-block-start: auto; }
+.lp-pill { display: flex; align-items: center; gap: 1cqw; padding-block: 1cqw; padding-inline: 1cqw 2cqw; border-radius: 999px; font-size: 2.1cqw; font-weight: 600; background: var(--color-tint-teal); box-shadow: 0 0 0 0.3cqw var(--color-teal); }
+.lp-pill.is-off { background: var(--color-card); box-shadow: none; border: 0.3cqw dashed var(--color-edge); color: var(--color-ink-muted); }
+.lp-pill i { width: 4.4cqw; height: 4.4cqw; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 2.2cqw; background: var(--color-teal); box-shadow: 0 0 0 0.3cqw var(--color-navy); }
+.lp-pill.is-off i { background: var(--color-paper-3); }
+.lp-pill svg { width: 60%; height: 60%; }
+.lp-qrow { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-sans); font-size: 1.9cqw; color: var(--color-ink-muted); }
+.lp-ring { width: 9cqw; height: 9cqw; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 4cqw; font-weight: 800; background: conic-gradient(var(--color-sun) 0 62%, var(--color-rule-soft) 0); position: relative; color: var(--color-navy); }
+.lp-ring::after { content: ''; position: absolute; inset: 1.1cqw; border-radius: 50%; background: var(--color-card); }
+.lp-ring span { position: relative; z-index: 1; }
+.lp-qtext { font-size: 4.2cqw; font-weight: 800; line-height: 1.15; }
+.lp-qtext .lp-sub { display: block; font-size: 2.6cqw; font-weight: 600; color: var(--color-ink-muted); margin-block-start: 0.6cqw; }
+.lp-grid4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6cqw; margin-block-start: auto; }
+.lp-mt { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; min-height: 10.5cqw; padding-inline: 2cqw; border-radius: 2cqw; font-size: 2.8cqw; font-weight: 600; color: var(--color-navy); background: var(--grain), var(--tc); box-shadow: 0 0.7cqw 0 0 var(--te); }
+.lp-mt svg { width: 3.2cqw; height: 3.2cqw; flex: none; }
+.lp-mt--d { color: var(--color-cream); }
+.lp-mt .lp-tx { flex: 1; display: flex; justify-content: space-between; gap: 1cqw; min-width: 0; }
+.lp-tc-a { --tc: var(--color-coral); --te: var(--color-coral-700); }
+.lp-tc-b { --tc: var(--color-teal); --te: var(--color-teal-deep); }
+.lp-tc-c { --tc: var(--color-sun); --te: var(--color-sun-deep); }
+.lp-tc-d { --tc: var(--color-navy); --te: var(--color-navy-900); }
+.lp-s3 { flex-direction: row; gap: 3cqw; }
+.lp-reveal { flex: 1.25; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1cqw; border-radius: 3cqw; font-size: 6cqw; font-weight: 800; background: var(--grain), var(--color-teal); box-shadow: 0 1.2cqw 0 0 var(--color-teal-deep), 0 0 0 0.5cqw var(--color-navy); }
+.lp-reveal .lp-badge { font-size: 1.7cqw; inset-block-start: -2cqw; }
+.lp-board { flex: 1; border-radius: 2.6cqw; background: var(--color-navy); color: var(--color-cream); padding: 2.4cqw; display: flex; flex-direction: column; gap: 1.2cqw; font-size: 2.3cqw; font-weight: 600; min-width: 0; }
+.lp-board .lp-bh { margin: 0 0 0.6cqw; font-size: 2cqw; font-weight: 600; font-family: var(--font-sans); color: var(--color-paper-3); }
+.lp-board li { display: flex; align-items: center; gap: 1.2cqw; padding: 1cqw 1.2cqw; border-radius: 1.4cqw; }
+.lp-board li:first-child { background: var(--color-navy-700); }
+.lp-board li b { margin-inline-start: auto; }
+.lp-board li em { font-style: normal; font-size: 1.7cqw; color: var(--color-sun); min-width: 6cqw; text-align: end; }
+.lp-board li > i { width: 3.2cqw; height: 3.2cqw; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 1.7cqw; color: var(--color-navy); background: var(--ac); }
+
+.lp-phone { position: absolute; inset-inline-end: -5%; inset-block-end: -12%; width: 30%; aspect-ratio: 9 / 17.5; container-type: inline-size; border: 7px solid var(--color-navy); border-radius: 30px; background: var(--color-cream); overflow: hidden; box-shadow: var(--shadow-card); font-family: var(--font-display); }
+@media (max-width: 60rem) { .lp-phone { inset-inline-end: -2%; inset-block-end: -6%; width: 26%; } }
+.lp-pl { position: absolute; inset: 0; padding: 7cqw 6cqw 6cqw; display: flex; flex-direction: column; gap: 4cqw; opacity: 0; transition: opacity 220ms ease-out; }
+.lp-stage[data-state='1'] .lp-p1, .lp-stage[data-state='2'] .lp-p2, .lp-stage[data-state='3'] .lp-p3 { opacity: 1; }
+.lp-av { width: 18cqw; height: 18cqw; border-radius: 50%; display: grid; place-items: center; font-size: 9cqw; font-weight: 800; background: var(--color-tint-coral); box-shadow: 0 0 0 1.2cqw var(--color-navy); margin: 3cqw auto 0; }
+.lp-pbtn { margin-block-start: auto; min-height: 17cqw; display: flex; align-items: center; justify-content: center; gap: 2cqw; border-radius: 5cqw; font-size: 10cqw; font-weight: 800; background: var(--grain), var(--color-teal); box-shadow: 0 1.6cqw 0 0 var(--color-teal-deep); }
+.lp-pbtn svg { width: 9cqw; height: 9cqw; }
+.lp-pnote { text-align: center; font-family: var(--font-sans); font-size: 8.4cqw; color: var(--color-ink-muted); }
+.lp-timer { height: 4.4cqw; border-radius: 3cqw; border: 0.8cqw solid var(--color-navy); background: var(--color-card); overflow: hidden; }
+.lp-timer i { display: block; width: 62%; height: 100%; background: var(--color-sun); }
+.lp-pa { display: flex; flex-direction: column; gap: 3cqw; margin-block-start: auto; }
+.lp-pa .lp-mt { min-height: 19cqw; font-size: 9cqw; border-radius: 5cqw; box-shadow: 0 1.2cqw 0 0 var(--te); padding-inline: 4cqw; }
+.lp-pa .lp-mt svg { width: 8cqw; height: 8cqw; }
+.lp-pa .lp-mt .lp-tx { justify-content: flex-start; }
+.lp-p3 { background: var(--color-teal); align-items: center; justify-content: center; text-align: center; }
+.lp-p3 .lp-chk { width: 26cqw; height: 26cqw; border-radius: 50%; background: var(--color-cream); display: grid; place-items: center; }
+.lp-p3 .lp-chk svg { width: 14cqw; height: 14cqw; }
+.lp-p3 .lp-h5 { margin: 0; font-size: 13cqw; font-weight: 800; }
+.lp-chip { padding: 1.6cqw 5cqw; border-radius: 999px; background: var(--color-sun); font-size: 9cqw; font-weight: 800; box-shadow: 0 1cqw 0 0 var(--color-sun-deep); rotate: -3deg; }
+
+/* ───────── Languages: the host screen in one language or both, and two phones. ───────── */
+.lp-seg { display: flex; padding: 4px; gap: 4px; border: 2px solid var(--color-rule-soft); border-radius: 16px; background: var(--color-paper-2); width: fit-content; max-width: 100%; }
+.lp-seg input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lp-seg label { display: inline-flex; align-items: center; flex: 1 1 auto; justify-content: center; min-height: 48px; padding-inline: 16px; border-radius: 12px; cursor: pointer; transition: background-color 120ms var(--ease-snap); }
+.lp-seg label:hover { background: var(--color-paper-3); }
+.lp-seg input:checked + label { background: var(--color-navy); color: var(--color-cream); font-weight: 600; }
+.lp-seg input:focus-visible + label { outline: 3px solid var(--color-navy); outline-offset: 3px; }
+.lp-host--q .lp-layer { opacity: 1; padding-inline: 3.4cqw; }
+.lp-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 40rem) { .lp-duo { grid-template-columns: minmax(0, 1fr); } }
+.lp-pcard { border-radius: var(--radius-card); padding: 16px; background: var(--grain), var(--fibre), var(--color-card); box-shadow: var(--shadow-card); font-family: var(--font-display); min-width: 0; }
+.lp-pci { container-type: inline-size; display: grid; gap: 12px; align-content: start; }
+.lp-pcard .lp-ph { margin: 0; font-family: var(--font-sans); font-weight: 600; font-size: 6.2cqw; color: var(--color-ink-muted); }
+.lp-pcard .lp-mt { min-height: 13cqw; font-size: 6.8cqw; border-radius: 3.4cqw; padding-inline: 3.4cqw; box-shadow: 0 1cqw 0 0 var(--te); gap: 2.4cqw; }
+.lp-pcard .lp-mt svg { width: 5.4cqw; height: 5.4cqw; }
+.lp-pcard .lp-mt .lp-tx { justify-content: flex-start; }
+.lp-pcard .lp-picked { outline: 0.7cqw solid var(--color-navy); outline-offset: 0.4cqw; }
+.lp-pcard .lp-pfoot { margin: 0; text-align: center; font-family: var(--font-sans); font-weight: 600; font-size: 5.2cqw; color: var(--color-ink-muted); }
+
+/* ───────── What you need ───────── */
+.lp-need { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 96px; align-items: start; }
+.lp-rows { border-block-start: 2px solid var(--color-navy); }
+.lp-rows li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center; min-height: 112px; padding-block: 24px; border-block-end: 1px solid var(--color-rule-soft); }
+@media (max-width: 60rem) {
+  .lp-need { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .lp-rows li { grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 0; }
+}
+
+/* ───────── Close: ready, the join link, a podium ───────── */
+.lp-close-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 96px; align-items: center; }
+@media (max-width: 60rem) { .lp-close-grid { grid-template-columns: minmax(0, 1fr); gap: 64px; } }
+.lp-podium { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 16px; max-width: 560px; margin-inline: auto; width: 100%; padding-block-start: 96px; }
+@media (max-width: 40rem) { .lp-podium { gap: 8px; } }
+.lp-podium h3 { position: absolute; inset-block-start: 0; inset-inline: 0; text-align: center; max-width: none; font-size: 2.441rem; font-weight: 800; margin-inline: auto; }
+.lp-pod { display: grid; gap: 8px; text-align: center; font-family: var(--font-display); font-weight: 700; min-width: 0; }
+.lp-pod .lp-nm { font-size: 1.25rem; overflow-wrap: anywhere; }
+.lp-pod .lp-sc { font-size: 0.875rem; color: var(--color-paper-3); font-family: var(--font-sans); }
+.lp-pod .lp-bar2 { border-radius: 16px 16px 0 0; display: grid; place-items: start center; padding-block-start: 16px; font-size: 2.441rem; font-weight: 800; color: var(--color-navy); background: var(--grain), var(--bc); }
+.lp-pod--1 { order: 2; --bc: var(--color-sun); } .lp-pod--1 .lp-bar2 { height: 220px; }
+.lp-pod--2 { order: 1; --bc: var(--color-teal); } .lp-pod--2 .lp-bar2 { height: 160px; }
+.lp-pod--3 { order: 3; --bc: var(--color-coral); } .lp-pod--3 .lp-bar2 { height: 110px; }
+.lp-conf { position: absolute; width: 22px; height: 22px; color: var(--cf); inset-inline-start: var(--x); inset-block-start: var(--y); rotate: var(--r); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-tile, .lp-tile:hover, .lp-tile:active, .lp-tiles.is-open .lp-tile.is-right { transition: none; translate: none; }
+  .lp-layer, .lp-pl { transition: none; }
+  html { scroll-behavior: auto; }
+}

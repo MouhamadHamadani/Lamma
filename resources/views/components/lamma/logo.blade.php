@@ -1,4 +1,4 @@
-{{-- Mark + wordmark. EN: cream with navy outline. AR: coral with navy outline. On navy: plain cream, no outline. --}}
+{{-- Mark + wordmark, flat (Hum look: no outline, no shadow). EN: navy. AR: coral-700 (the mockups' coral-deep, AA on paper). On navy: plain cream. --}}
 @props(['size' => 'md', 'locale' => null, 'onDark' => false])
 @php
     $locale ??= app()->getLocale();
@@ -10,10 +10,11 @@
         lang="{{ $locale }}"
         @class([
             $text,
-            'font-display font-extrabold leading-none text-cream' => $onDark,
+            'font-display font-extrabold leading-none',
+            'text-cream' => $onDark,
             'wordmark' => ! $onDark,
-            'text-cream' => ! $onDark && $locale !== 'ar',
-            'text-coral' => ! $onDark && $locale === 'ar',
+            'text-navy' => ! $onDark && $locale !== 'ar',
+            'text-coral-700' => ! $onDark && $locale === 'ar',
         ])
     >{{ $locale === 'ar' ? 'لمّة' : 'Lamma' }}</span>
 </span>

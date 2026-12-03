@@ -50,7 +50,7 @@ describe('the error pages', function () {
                 ->assertSee("<html lang=\"{$locale}\" dir=\"{$dir}\"", false)
                 ->assertSee($titles[$locale])->assertDontSee($titles[$other])
                 ->assertSee('data-test="error-code"', false)->assertSee(">{$code}</div>", false)
-                ->assertSee('bg-cream', false)->assertSee('brand/lamma-icon.svg', false)->assertSee('shadow-sticker-lg', false)
+                ->assertSee('paper', false)->assertSee('brand/lamma-icon.svg', false)->assertSee('card-stock', false)->assertDontSee('shadow-sticker', false)
                 ->assertSee('href="'.route('home').'"', false)
                 ->assertSee('data-test="locale-switch-'.$other.'"', false);
         }
