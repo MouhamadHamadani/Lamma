@@ -5,6 +5,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\SaveScoreController;
 use App\Livewire\Host\CreateRoom;
+use App\Livewire\Host\Dashboard;
 use App\Livewire\Host\HostLobby;
 use App\Livewire\Player\JoinRoom;
 use App\Livewire\Player\MyGames;
@@ -31,7 +32,9 @@ Route::livewire('play/{room}', PlayerLobby::class)->middleware('room.player')->n
 // "Save your score" on the results screen: log in or sign up, then come back to the results page (SaveScoreController).
 Route::get('play/{room}/save/{action}', SaveScoreController::class)->whereIn('action', ['login', 'register'])->middleware('room.player')->name('play.save');
 
-// The logged-in user's saved games and totals.
+// The host dashboard (Phase 16A): where login and register land. `me.home`, because `home` is the landing page.
+Route::livewire('me', Dashboard::class)->middleware('auth')->name('me.home');
+// The logged-in user's hosted and played games.
 Route::livewire('me/games', MyGames::class)->middleware('auth')->name('me.games');
 
 Route::get('locale/{locale}', LocaleController::class)->name('locale.switch');

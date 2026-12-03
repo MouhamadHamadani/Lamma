@@ -25,7 +25,7 @@
 @endphp
 <div class="flex min-h-dvh flex-col">
     <header class="flex h-22 laptop-short:h-16 shrink-0 items-center justify-between border-b-2 border-line bg-white px-5 lg:px-14">
-        <a href="{{ route('home') }}"><x-lamma.logo /></a>
+        <a href="{{ route('me.home') }}"><x-lamma.logo /></a>
 
         <div class="flex items-center gap-3 lg:gap-5">
             <a href="{{ route('home') }}#how" class="hidden text-[15px] font-semibold text-ink-muted hover:text-coral-700 sm:block">{{ __('How it works') }}</a>

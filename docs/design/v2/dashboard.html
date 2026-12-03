@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lamma host dashboard</title>
+<meta name="description" content="Mockup of the Lamma host dashboard: the open room, a new game form, a join box and recent games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: app screen · genre: playful · theme: Hum (carried over from the new landing page, brand colours and logo kept) · scope: app · deal: reused · v2.0.0
+ * screen: host dashboard, an open-room card with the room code, a new-game form, a join box, a recent-games table · states: loaded, loading, empty, error */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the open-room card is the only object with mass so the rest stays plain on purpose */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --t-xs: 0.8125rem; --t-sm: 0.875rem; --t-md: 1rem; --t-lg: 1.2rem; --t-xl: 1.44rem; --t-2xl: 1.728rem; --t-3xl: 2.074rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-snap: cubic-bezier(0.22, 1, 0.36, 1); --dur-micro: 120ms; --dur-short: 220ms;
+  --container: 1280px; --gutter: 40px; --gap: 24px; --bar-h: 68px; --ctl: 40px;
+  --color-paper: #FFF7EC; --color-paper-2: #FBEBD3; --color-paper-3: #F3DDBC;
+  --color-ink: #1B1F4B; --color-ink-2: #2D3270; --color-ink-deep: #0E1130; --color-muted: #4B4F75; --color-rule: #E4D2B4; --color-rule-soft: #EADBC3;
+  --color-coral: #FF5A5F; --color-coral-deep: #C2343A; --color-sun: #FFC23C; --color-sun-deep: #D9A01F; --color-teal: #2EC4B6; --color-teal-deep: #1F8F85;
+  --color-tint-coral: #FFD9DA; --color-tint-teal: #CDF1EC; --color-tint-sun: #FFEBC0;
+  --color-card: #FFFBF4; --color-edge: #E4D2B4; --color-focus: var(--color-ink);
+  --color-accent: var(--color-coral); --color-accent-ink: var(--color-ink); --color-accent-deep: var(--color-coral-deep);
+  --hi: rgb(255 255 255 / .35); --shadow-card: 0 1px 2px rgb(27 31 75 / 0.08), 0 14px 30px -16px rgb(27 31 75 / 0.35);
+  --font-display: "Baloo Bhaijaan 2", "IBM Plex Sans Arabic", ui-rounded, sans-serif; --font-body: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 24px; --radius-stock: 14px; --radius-input: 12px; --radius-pill: 999px;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--t-md); line-height: 1.55; -webkit-font-smoothing: antialiased; background-image: var(--grain), var(--fibre); }
+::selection { background: var(--color-sun); color: var(--color-ink); } html { scrollbar-color: var(--color-muted) var(--color-paper); } body { caret-color: var(--color-coral); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: 0; line-height: 1.2; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { font-size: var(--t-3xl); } h2 { font-size: var(--t-xl); } h3 { font-size: var(--t-lg); font-weight: 700; }
+p { margin: 0; text-wrap: pretty; } ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
+button, input { font: inherit; color: inherit; } svg { display: block; } [hidden] { display: none !important; }
+.num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px)) max(var(--gutter), env(safe-area-inset-right, 0px)); }
+.muted { color: var(--color-muted); }
+
+/* controls: card stock that presses down */
+.btn { --edge: 4px; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: var(--ctl); padding-inline: var(--space-md); border: 0; border-radius: var(--radius-stock); font-weight: 600; font-size: var(--t-md); text-decoration: none; cursor: pointer; white-space: nowrap; color: var(--color-ink); background: var(--grain), var(--color-card); box-shadow: inset 0 0 0 2px var(--color-ink), 0 var(--edge) 0 0 var(--color-edge); transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap), background-color var(--dur-micro) var(--ease-out); }
+.btn::after { content: ""; position: absolute; inset: -2px; }
+.btn:hover { --edge: 6px; translate: 0 -1px; } .btn:active { --edge: 1px; translate: 0 3px; }
+.btn:disabled { opacity: .55; cursor: not-allowed; translate: none; --edge: 0px; background: var(--color-paper); box-shadow: inset 0 0 0 2px var(--color-rule); }
+.btn--primary { background: var(--grain), var(--color-accent); box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep); }
+.btn--primary:disabled { background: var(--color-paper); box-shadow: inset 0 0 0 2px var(--color-rule); }
+.btn--quiet { background: transparent; box-shadow: inset 0 0 0 2px var(--color-ink); --edge: 0px; } .btn--quiet:hover { background: var(--color-tint-sun); --edge: 0px; } .btn--quiet:active { --edge: 0px; translate: 0 2px; }
+.btn--danger { color: var(--color-coral-deep); box-shadow: inset 0 0 0 2px var(--color-coral-deep); background: transparent; --edge: 0px; } .btn--danger:hover { background: var(--color-tint-coral); --edge: 0px; }
+.link { appearance: none; background: none; border: 0; padding: var(--space-xs) 0; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 0.16em; position: relative; }
+.link::after { content: ""; position: absolute; inset: -6px -4px; }
+.link--danger { color: var(--color-coral-deep); }
+
+/* bar */
+.bar { background: var(--grain), var(--fibre), var(--color-paper); box-shadow: 0 1px 0 var(--color-rule); }
+.bar .container { height: var(--bar-h); display: flex; align-items: center; gap: var(--space-xl); }
+.logo { display: inline-flex; align-items: center; gap: var(--space-sm); text-decoration: none; }
+.mark { width: 46px; height: 41px; filter: drop-shadow(2px 2px 0 var(--color-ink)); overflow: visible; }
+#m-mark .t { fill: var(--color-teal); } #m-mark .s { fill: var(--color-sun); } #m-mark .c { fill: var(--color-coral); }
+#m-mark .o { stroke: var(--color-ink); stroke-width: 5; stroke-linejoin: round; }
+#m-mark .q { fill: none; stroke: var(--color-paper); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; } #m-mark .qd { fill: var(--color-paper); }
+.wm { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1; }
+.tabs { display: flex; gap: var(--space-xs); align-self: stretch; }
+.tabs a { display: inline-flex; align-items: center; padding-inline: var(--space-md); text-decoration: none; font-weight: 400; position: relative; }
+.tabs a:hover { background: var(--color-paper-2); }
+.tabs a[aria-current="page"] { font-weight: 600; box-shadow: inset 0 -3px 0 var(--color-coral); }
+.bar .acts { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-md); }
+.lang { min-height: var(--ctl); min-width: 44px; padding-inline: var(--space-md); border: 2px solid var(--color-ink); border-radius: var(--radius-pill); background: transparent; font-weight: 600; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.lang:hover { background: var(--color-tint-sun); }
+.me { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding-inline: var(--space-xs) var(--space-md); border: 0; background: transparent; border-radius: var(--radius-pill); cursor: pointer; font-weight: 400; }
+.me:hover { background: var(--color-paper-2); }
+.av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; font-family: var(--font-body); font-weight: 600; font-size: var(--t-sm); background: var(--av, var(--color-tint-coral)); box-shadow: 0 0 0 2px var(--color-ink); }
+.note { background: var(--color-sun); text-align: center; font-size: var(--t-sm); padding: var(--space-xs) var(--space-md); }
+
+/* page */
+main { padding-block: var(--space-xl) var(--space-2xl); }
+.head { display: grid; gap: var(--space-2xs); margin-block-end: var(--space-xl); min-width: 0; }
+.grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl); align-items: start; grid-template-areas: "new room" "new join"; }
+.a-new { grid-area: new; } .a-room { grid-area: room; } .a-join { grid-area: join; }
+
+/* open room: the signature */
+.room { position: relative; display: grid; gap: var(--space-md); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--grain), var(--fibre), var(--color-card); box-shadow: var(--shadow-card); min-width: 0; }
+.room__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.pill { white-space: nowrap; display: inline-flex; align-items: center; min-height: 28px; padding-inline: var(--space-sm); border-radius: var(--radius-pill); font-size: var(--t-sm); font-weight: 600; background: var(--color-tint-teal); box-shadow: inset 0 0 0 2px var(--color-teal); }
+.code { display: flex; gap: var(--space-xs); justify-content: center; padding-block: var(--space-sm); direction: ltr; }
+.code b { width: 64px; height: 78px; display: grid; place-items: center; font-family: var(--font-display); font-size: 3rem; font-weight: 800; border-radius: 14px; background: var(--grain), var(--cc); box-shadow: inset 0 2px 0 var(--hi), 0 5px 0 0 var(--ce); rotate: var(--r); }
+.where { text-align: center; font-size: var(--t-sm); color: var(--color-muted); }
+.who { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); border-block: 1px solid var(--color-rule-soft); }
+.stack { display: flex; }
+.stack .av { width: 36px; height: 36px; margin-inline-start: -8px; } .stack .av:first-child { margin-inline-start: 0; }
+.stack .off { background: var(--color-paper); box-shadow: 0 0 0 2px var(--color-rule); border: 2px dashed var(--color-muted); color: var(--color-muted); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.sure { display: grid; gap: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-stock); background: var(--color-tint-coral); }
+.empty { display: grid; gap: var(--space-sm); justify-items: start; padding-block: var(--space-sm); }
+.empty h2 { font-size: var(--t-lg); }
+
+/* new game */
+.sec { display: grid; gap: var(--space-lg); min-width: 0; border-block-start: 2px solid var(--color-ink); padding-block-start: var(--space-md); }
+.sec__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.lab { display: block; font-weight: 600; margin-block-end: var(--space-xs); padding: 0; }
+.cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.cat { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); min-height: 48px; padding-inline: var(--space-md); border-radius: var(--radius-stock); border: 2px solid var(--color-rule); background: var(--color-card); font-weight: 600; text-align: start; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), translate var(--dur-micro) var(--ease-snap); }
+.cat:hover { border-color: var(--color-ink); }
+.cat[aria-pressed="true"] { background: var(--ct); border-color: var(--color-ink); }
+.cat .ring { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid var(--color-muted); display: grid; place-items: center; }
+.cat[aria-pressed="true"] .ring { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.cat .ring svg { width: 14px; height: 14px; opacity: 0; } .cat[aria-pressed="true"] .ring svg { opacity: 1; }
+.err { display: flex; align-items: center; gap: var(--space-xs); min-height: 1.6em; margin-block-start: var(--space-xs); color: var(--color-coral-deep); font-size: var(--t-sm); font-weight: 600; }
+.err svg { width: 18px; height: 18px; flex: none; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
+.seg { display: flex; padding: var(--space-2xs); gap: var(--space-2xs); border: 2px solid var(--color-rule); border-radius: var(--radius-stock); background: var(--color-paper-2); }
+.seg input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.seg label { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding-inline: var(--space-sm); border-radius: 10px; cursor: pointer; font-weight: 400; position: relative; transition: background-color var(--dur-short) var(--ease-out); }
+.seg label:hover { background: var(--color-paper-3); }
+.seg input:checked + label { background: var(--color-ink); color: var(--color-paper); font-weight: 600; }
+.seg input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-lg); padding-block: var(--space-md); border-block: 1px solid var(--color-rule); }
+.summary dl { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); min-width: 0; flex: 1 1 320px; }
+.summary dt { font-size: var(--t-sm); color: var(--color-muted); } .summary dd { font-weight: 600; }
+.summary .grp { min-width: 0; } .summary .grp:first-child { flex-basis: 100%; }
+.status { min-height: 1.6em; font-size: var(--t-sm); color: var(--color-muted); }
+
+/* join */
+.join { display: grid; gap: var(--space-sm); border-block-start: 2px solid var(--color-ink); padding-block-start: var(--space-md); margin-block-start: var(--space-lg); }
+.join .f { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.field { flex: 1 1 140px; min-width: 0; min-height: var(--ctl); border-radius: var(--radius-input); border: 2px solid var(--color-muted); background: var(--color-card); padding-inline: var(--space-md); font-family: var(--font-body); font-weight: 600; font-size: var(--t-lg); direction: ltr; }
+.field::placeholder { color: var(--color-muted); opacity: .8; font-weight: 400; }
+.field[aria-invalid="true"] { border-color: var(--color-coral-deep); }
+.help { min-height: 1.6em; font-size: var(--t-sm); color: var(--color-muted); }
+
+/* games table */
+.games { margin-block-start: var(--space-2xl); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: start; font-weight: 600; font-size: var(--t-sm); color: var(--color-muted); padding: var(--space-xs) var(--space-md); white-space: nowrap; border-block-end: 1px solid var(--color-rule); }
+td { padding: var(--space-sm) var(--space-md); border-block-end: 1px solid var(--color-rule-soft); vertical-align: middle; min-height: 56px; }
+tbody tr:hover { background: var(--color-paper-2); }
+td.act, th.act { text-align: end; }
+.skel td > i { display: block; height: 14px; border-radius: 7px; background: var(--color-paper-3); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.state { display: grid; gap: var(--space-sm); justify-items: start; padding-block: var(--space-xl); }
+.state p { max-width: 52ch; }
+.tools { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+.tools .seg label { min-height: 32px; font-size: var(--t-sm); }
+
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --bar-h: 60px; }
+  .tabs { display: none; }
+  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "room" "new" "join"; gap: var(--space-xl); }
+  .opts { grid-template-columns: minmax(0, 1fr); }
+  .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .me .nm { display: none; } .me { padding-inline: var(--space-2xs); }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --gap: 16px; }
+  .wm { font-size: 1.4rem; } .mark { width: 40px; height: 36px; }
+  body { font-size: 1.0625rem; }
+  .code b { width: 52px; height: 66px; font-size: 2.4rem; }
+  .summary { align-items: stretch; } .summary .btn { width: 100%; }
+  table, thead, tbody, tr, td { display: block; } thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { padding-block: var(--space-sm); border-block-end: 1px solid var(--color-rule); } td { border: 0; padding: var(--space-3xs) 0; display: flex; justify-content: space-between; gap: var(--space-md); min-height: 0; }
+  td::before { content: attr(data-label); color: var(--color-muted); font-size: var(--t-sm); flex: none; }
+  td.act { justify-content: flex-start; padding-block-start: var(--space-xs); } td.act::before { content: none; }
+  tbody tr:hover { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } .btn:hover, .btn:active { translate: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="m-chk" viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="m-warn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v5.5M12 16.2v.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="m-mark" viewBox="-4 -2 124 106">
+    <path class="t o" d="M22 14 H52 a16 16 0 0 1 16 16 V44 a16 16 0 0 1 -16 16 H34 L20 72 L21 60 a16 16 0 0 1 -15 -16 V30 a16 16 0 0 1 16 -16 Z"/>
+    <path class="s o" d="M62 6 H92 a16 16 0 0 1 16 16 V36 a16 16 0 0 1 -16 16 L104 66 L82 52 H62 a16 16 0 0 1 -16 -16 V22 a16 16 0 0 1 16 -16 Z"/>
+    <path class="c o" d="M46 38 H74 a16 16 0 0 1 16 16 V68 a16 16 0 0 1 -16 16 H62 L48 98 L50 84 H46 a16 16 0 0 1 -16 -16 V54 a16 16 0 0 1 16 -16 Z"/>
+    <path class="q" d="M53 56 a7 7 0 1 1 11 5.5 c-3 2 -4 3.200 -4 6.500"/><circle class="qd" cx="60" cy="77" r="3"/>
+  </symbol>
+</svg>
+
+<div class="note"><span data-ar="نموذج تصميم: الأسماء والألعاب أمثلة.">Design mockup. Names and games are examples.</span></div>
+
+<header class="bar">
+  <div class="container">
+    <a class="logo" href="#top" aria-label="Lamma"><svg class="mark" role="img" aria-label="Lamma logo mark"><use href="#m-mark"/></svg><span class="wm" data-ar="لمّة">Lamma</span></a>
+    <nav class="tabs" aria-label="Main">
+      <a href="#top" aria-current="page" data-ar="الرئيسية">Dashboard</a>
+      <a href="#games" data-ar="ألعابي السابقة">Past games</a>
+      <a href="#top" data-ar="الحساب">Account</a>
+    </nav>
+    <div class="acts">
+      <button class="lang" type="button" id="langBtn" aria-label="Switch to Arabic"><span id="langTxt" lang="ar">عربي</span></button>
+      <button class="me" type="button" aria-label="Account menu"><span class="av" id="meAv">R</span><span class="nm" id="meNm" data-ar="رنا">Rana</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<div class="container">
+  <div class="head">
+    <h1 data-ar="أهلاً رنا">Hello, Rana</h1>
+    <p class="muted" data-ar="عدْ إلى غرفتك المفتوحة أو ابدأ لعبة جديدة.">Pick up your open room or start a new game.</p>
+  </div>
+
+  <div class="grid">
+    <section class="a-room" aria-labelledby="room-h">
+      <div class="room" id="roomCard">
+        <div id="roomOpen">
+          <div style="display:grid;gap:var(--space-md)">
+            <div class="room__top"><h2 id="room-h" data-ar="غرفتك المفتوحة">Your open room</h2><span class="pill" data-ar="في الانتظار">In the lobby</span></div>
+            <div class="code" role="img" aria-label="Room code K 7 M P">
+              <b style="--cc:var(--color-coral);--ce:var(--color-coral-deep);--r:-4deg">K</b><b style="--cc:var(--color-teal);--ce:var(--color-teal-deep);--r:3deg">7</b><b style="--cc:var(--color-sun);--ce:var(--color-sun-deep);--r:-2deg">M</b><b style="--cc:var(--color-tint-coral);--ce:var(--color-edge);--r:4deg">P</b>
+            </div>
+            <p class="where num"><span data-ar="يدخل اللاعبون من" style="unicode-bidi:isolate">Players join at</span> [YOUR DOMAIN]/join</p>
+            <div class="who">
+              <div class="stack" aria-hidden="true"><span class="av" style="--av:var(--color-tint-coral)" data-ar="ع">A</span><span class="av" style="--av:var(--color-teal)" data-ar="س">S</span><span class="av off" data-ar="ع">O</span></div>
+              <p style="font-weight:600" data-ar="2 من 3 جاهزون">2 of 3 ready</p>
+            </div>
+            <div class="row">
+              <a class="btn btn--quiet" href="#top" data-ar="تابع شاشة المضيف">Resume host screen</a>
+              <button class="link link--danger" type="button" id="closeAsk" aria-expanded="false" aria-controls="sure" data-ar="إغلاق الغرفة">Close room</button>
+            </div>
+            <div class="sure" id="sure" role="group" aria-labelledby="sure-t" hidden>
+              <p id="sure-t" style="font-weight:600" data-ar="إغلاق هذه الغرفة؟ سيُفصل اللاعبون ويتوقف الكود عن العمل.">Close this room? Players are disconnected and the code stops working.</p>
+              <div class="row"><button class="btn btn--danger" type="button" id="closeYes" data-ar="إغلاق الغرفة">Close room</button><button class="btn btn--quiet" type="button" id="closeNo" data-ar="إبقاؤها مفتوحة">Keep it open</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="empty" id="roomEmpty" hidden>
+          <h2 data-ar="لا توجد غرفة مفتوحة">No open room</h2>
+          <p class="muted" data-ar="الغرف التي تنشئها تظهر هنا." >Rooms you create show up here.</p>
+          <a class="btn btn--quiet" href="#newgame" data-ar="أنشئ غرفة">Create a room</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="a-new sec" id="newgame" aria-labelledby="new-h">
+      <h2 id="new-h" data-ar="ابدأ لعبة جديدة">Start a new game</h2>
+      <form id="gameForm" novalidate style="display:grid;gap:var(--space-lg)">
+        <fieldset>
+          <legend class="lab" data-ar="الفئات">Categories</legend>
+          <div class="cats" id="cats">
+            <button class="cat" type="button" aria-pressed="true" style="--ct:var(--color-tint-teal)"><span data-ar="جغرافيا">Geography</span><span class="ring"><svg aria-hidden="true"><use href="#m-chk"/></svg></span></button>
+            <button class="cat" type="button" aria-pressed="true" style="--ct:var(--color-tint-sun)"><span data-ar="علوم">Science</span><span class="ring"><svg aria-hidden="true"><use href="#m-chk"/></svg></span></button>
+            <button class="cat" type="button" aria-pressed="false" style="--ct:var(--color-tint-coral)"><span data-ar="تاريخ">History</span><span class="ring"><svg aria-hidden="true"><use href="#m-chk"/></svg></span></button>
+            <button class="cat" type="button" aria-pressed="false" style="--ct:var(--color-tint-teal)"><span data-ar="رياضة">Sports</span><span class="ring"><svg aria-hidden="true"><use href="#m-chk"/></svg></span></button>
+            <button class="cat" type="button" aria-pressed="false" style="--ct:var(--color-tint-sun)"><span data-ar="أفلام">Movies</span><span class="ring"><svg aria-hidden="true"><use href="#m-chk"/></svg></span></button>
+            <button class="cat" type="button" aria-pressed="false" style="--ct:var(--color-tint-coral)"><span data-ar="موسيقى">Music</span><span class="ring"><svg aria-hidden="true"><use href="#m-chk"/></svg></span></button>
+          </div>
+          <p class="err" id="catErr" role="alert" hidden><svg aria-hidden="true"><use href="#m-warn"/></svg><span data-ar="اختر فئة واحدة على الأقل.">Pick at least one category.</span></p>
+        </fieldset>
+        <div class="opts">
+          <fieldset><legend class="lab" data-ar="عدد الأسئلة">Questions</legend><div class="seg">
+            <input type="radio" name="q" id="q5" value="5"><label for="q5" class="num">5</label><input type="radio" name="q" id="q10" value="10" checked><label for="q10" class="num">10</label><input type="radio" name="q" id="q15" value="15"><label for="q15" class="num">15</label></div></fieldset>
+          <fieldset><legend class="lab" data-ar="وقت السؤال">Time per question</legend><div class="seg">
+            <input type="radio" name="t" id="t10" value="10"><label for="t10" class="num" data-ar="10 ث">10 s</label><input type="radio" name="t" id="t20" value="20" checked><label for="t20" class="num" data-ar="20 ث">20 s</label><input type="radio" name="t" id="t30" value="30"><label for="t30" class="num" data-ar="30 ث">30 s</label></div></fieldset>
+          <fieldset><legend class="lab" data-ar="الصعوبة">Difficulty</legend><div class="seg">
+            <input type="radio" name="d" id="d1" value="e"><label for="d1" data-ar="سهل">Easy</label><input type="radio" name="d" id="d2" value="m"><label for="d2" data-ar="متوسط">Medium</label><input type="radio" name="d" id="d3" value="h"><label for="d3" data-ar="صعب">Hard</label><input type="radio" name="d" id="d4" value="x" checked><label for="d4" data-ar="مختلط">Mixed</label></div></fieldset>
+          <fieldset><legend class="lab" data-ar="لغة الغرفة">Room language</legend><div class="seg">
+            <input type="radio" name="l" id="l1" value="ar"><label for="l1" lang="ar">العربية</label><input type="radio" name="l" id="l2" value="en"><label for="l2" lang="en">English</label><input type="radio" name="l" id="l3" value="b" checked><label for="l3" data-ar="الاثنتان">Both</label></div></fieldset>
+        </div>
+        <div class="summary">
+          <dl aria-label="Your game" id="sumDl">
+            <div class="grp"><dt data-ar="الفئات">Categories</dt><dd id="sCat">Geography, Science</dd></div>
+            <div class="grp"><dt data-ar="الأسئلة">Questions</dt><dd class="num" id="sQ">10</dd></div>
+            <div class="grp"><dt data-ar="الوقت">Time</dt><dd class="num" id="sT">20 s</dd></div>
+            <div class="grp"><dt data-ar="الصعوبة">Difficulty</dt><dd id="sD">Mixed</dd></div>
+            <div class="grp"><dt data-ar="اللغة">Language</dt><dd id="sL">Both</dd></div>
+          </dl>
+          <button class="btn btn--primary" type="submit" id="createBtn" data-ar="أنشئ الغرفة">Create room</button>
+        </div>
+        <p class="status" id="createStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="a-join" aria-labelledby="join-h">
+      <form class="join" id="joinForm" novalidate>
+        <h2 id="join-h" style="font-size:var(--t-lg)" data-ar="تنضم إلى لعبة صديق؟">Joining a friend’s game?</h2>
+        <label class="lab vh" for="code" data-ar="كود الغرفة">Room code</label>
+        <div class="f"><input class="field" id="code" name="code" maxlength="6" autocomplete="off" inputmode="text" placeholder="K7MP" aria-describedby="codeHelp" data-ar-placeholder="K7MP"><button class="btn btn--quiet" type="submit" data-ar="انضم">Join</button></div>
+        <p class="help" id="codeHelp" role="status" aria-live="polite" data-ar="اكتب الكود الظاهر على الشاشة الكبيرة.">Type the code from the big screen.</p>
+      </form>
+    </section>
+  </div>
+
+  <section class="games sec" id="games" aria-labelledby="games-h">
+    <div class="sec__head">
+      <h2 id="games-h" data-ar="ألعابك الأخيرة">Recent games</h2>
+      <div class="tools"><span class="muted" style="font-size:var(--t-sm)" id="prevLab" data-ar="عرض الحالة (للنموذج فقط)">Preview state (mockup only)</span>
+        <div class="seg" role="group" aria-labelledby="prevLab">
+          <input type="radio" name="st" id="st1" value="full" checked><label for="st1" data-ar="محمّل">Loaded</label><input type="radio" name="st" id="st2" value="load"><label for="st2" data-ar="جارٍ التحميل">Loading</label><input type="radio" name="st" id="st3" value="empty"><label for="st3" data-ar="فارغ">Empty</label><input type="radio" name="st" id="st4" value="err"><label for="st4" data-ar="خطأ">Error</label></div></div>
+    </div>
+    <div id="gamesBody" aria-live="polite">
+      <table id="tFull">
+        <thead><tr><th scope="col" data-ar="التاريخ">Played</th><th scope="col" data-ar="الغرفة">Room</th><th scope="col" data-ar="الفئات">Categories</th><th scope="col" data-ar="اللاعبون">Players</th><th scope="col" data-ar="الفائز">Winner</th><th scope="col" class="act"><span class="vh" data-ar="إجراء">Action</span></th></tr></thead>
+        <tbody>
+          <tr><td data-label="Played" data-label-ar="التاريخ" data-ar="الجمعة 13 نوفمبر">Fri 13 Nov</td><td data-label="Room" data-label-ar="الغرفة" class="num">K7MP</td><td data-label="Categories" data-label-ar="الفئات" data-ar="جغرافيا، علوم">Geography, Science</td><td data-label="Players" data-label-ar="اللاعبون" class="num">3</td><td data-label="Winner" data-label-ar="الفائز" data-ar="علي">Ali</td><td class="act"><button class="btn btn--quiet" type="button" data-ar="العب مجدداً">Play again</button></td></tr>
+          <tr><td data-label="Played" data-label-ar="التاريخ" data-ar="الثلاثاء 10 نوفمبر">Tue 10 Nov</td><td data-label="Room" data-label-ar="الغرفة" class="num">R4TX</td><td data-label="Categories" data-label-ar="الفئات" data-ar="أفلام، موسيقى، رياضة">Movies, Music, Sports</td><td data-label="Players" data-label-ar="اللاعبون" class="num">5</td><td data-label="Winner" data-label-ar="الفائز" data-ar="سارة">Sara</td><td class="act"><button class="btn btn--quiet" type="button" data-ar="العب مجدداً">Play again</button></td></tr>
+          <tr><td data-label="Played" data-label-ar="التاريخ" data-ar="السبت 7 نوفمبر">Sat 7 Nov</td><td data-label="Room" data-label-ar="الغرفة" class="num">B9QZ</td><td data-label="Categories" data-label-ar="الفئات" data-ar="تاريخ">History</td><td data-label="Players" data-label-ar="اللاعبون" class="num">4</td><td data-label="Winner" data-label-ar="الفائز" data-ar="عمر">Omar</td><td class="act"><button class="btn btn--quiet" type="button" data-ar="العب مجدداً">Play again</button></td></tr>
+          <tr><td data-label="Played" data-label-ar="التاريخ" data-ar="الخميس 29 أكتوبر">Thu 29 Oct</td><td data-label="Room" data-label-ar="الغرفة" class="num">M2WD</td><td data-label="Categories" data-label-ar="الفئات" data-ar="جغرافيا">Geography</td><td data-label="Players" data-label-ar="اللاعبون" class="num">2</td><td data-label="Winner" data-label-ar="الفائز" data-ar="سارة">Sara</td><td class="act"><button class="btn btn--quiet" type="button" data-ar="العب مجدداً">Play again</button></td></tr>
+        </tbody>
+      </table>
+      <table id="tLoad" class="skel" hidden aria-hidden="true">
+        <thead><tr><th scope="col" data-ar="التاريخ">Played</th><th scope="col" data-ar="الغرفة">Room</th><th scope="col" data-ar="الفئات">Categories</th><th scope="col" data-ar="اللاعبون">Players</th><th scope="col" data-ar="الفائز">Winner</th><th scope="col"></th></tr></thead>
+        <tbody>
+          <tr><td><i style="width:80px"></i></td><td><i style="width:56px"></i></td><td><i style="width:150px"></i></td><td><i style="width:24px"></i></td><td><i style="width:48px"></i></td><td></td></tr>
+          <tr><td><i style="width:80px"></i></td><td><i style="width:56px"></i></td><td><i style="width:190px"></i></td><td><i style="width:24px"></i></td><td><i style="width:56px"></i></td><td></td></tr>
+          <tr><td><i style="width:80px"></i></td><td><i style="width:56px"></i></td><td><i style="width:110px"></i></td><td><i style="width:24px"></i></td><td><i style="width:44px"></i></td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="state" id="sEmpty" hidden><h3 data-ar="لا ألعاب بعد">No games yet</h3><p class="muted" data-ar="الألعاب التي تستضيفها تظهر هنا، ومعها زر لإعادة اللعب بنفس اللاعبين.">Games you host appear here, each with a button to play again with the same players.</p><a class="btn btn--quiet" href="#newgame" data-ar="أنشئ غرفة">Create a room</a></div>
+      <div class="state" id="sErr" role="alert" hidden><h3 data-ar="تعذّر تحميل ألعابك">We couldn’t load your games</h3><p class="muted" data-ar="تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.">Check your connection and try again.</p><button class="btn btn--quiet" type="button" id="retry" data-ar="حاول مجدداً">Try again</button></div>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement, ar = false;
+  var $ = function (id) { return document.getElementById(id); };
+  var AR_NAMES = { cat: '، ', en: ', ' };
+  function setLang(l) {
+    ar = l === 'ar';
+    root.lang = l; root.dir = ar ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-ar]').forEach(function (el) {
+      if (el.dataset.en === undefined) el.dataset.en = el.textContent;
+      el.textContent = ar ? el.dataset.ar : el.dataset.en;
+    });
+    document.querySelectorAll('[data-label-ar]').forEach(function (el) {
+      if (el.dataset.labelEn === undefined) el.dataset.labelEn = el.getAttribute('data-label');
+      el.setAttribute('data-label', ar ? el.dataset.labelAr : el.dataset.labelEn);
+    });
+    $('meAv').textContent = ar ? 'ر' : 'R';
+    $('langTxt').textContent = ar ? 'EN' : 'عربي'; $('langTxt').lang = ar ? 'en' : 'ar';
+    $('langBtn').setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية');
+    summary();
+  }
+  $('langBtn').addEventListener('click', function () { setLang(ar ? 'en' : 'ar'); });
+
+  var cats = $('cats'), createBtn = $('createBtn'), catErr = $('catErr');
+  function chosen() { return [].filter.call(cats.querySelectorAll('.cat'), function (b) { return b.getAttribute('aria-pressed') === 'true'; }); }
+  function lab(name) { var r = document.querySelector('input[name="' + name + '"]:checked'); return r ? document.querySelector('label[for="' + r.id + '"]').textContent : ''; }
+  function summary() {
+    var c = chosen();
+    $('sCat').textContent = c.length ? c.map(function (b) { return b.firstElementChild.textContent; }).join(ar ? '، ' : ', ') : (ar ? 'لا شيء بعد' : 'None yet');
+    $('sQ').textContent = lab('q'); $('sT').textContent = lab('t'); $('sD').textContent = lab('d'); $('sL').textContent = lab('l');
+    var none = c.length === 0;
+    catErr.hidden = !none; createBtn.disabled = none;
+  }
+  cats.addEventListener('click', function (e) { var b = e.target.closest('.cat'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); summary(); });
+  document.querySelectorAll('#gameForm input[type="radio"]').forEach(function (r) { r.addEventListener('change', summary); });
+  $('gameForm').addEventListener('submit', function (e) { e.preventDefault(); if (createBtn.disabled) return; $('createStatus').textContent = ar ? 'نموذج فقط: لم يُنشأ شيء.' : 'Mockup only: no room was created.'; });
+
+  var ask = $('closeAsk'), sure = $('sure');
+  ask.addEventListener('click', function () { sure.hidden = false; ask.setAttribute('aria-expanded', 'true'); $('closeNo').focus(); });
+  $('closeNo').addEventListener('click', function () { sure.hidden = true; ask.setAttribute('aria-expanded', 'false'); ask.focus(); });
+  $('closeYes').addEventListener('click', function () { $('roomOpen').hidden = true; $('roomEmpty').hidden = false; $('roomEmpty').querySelector('a').focus(); });
+
+  var code = $('code'), help = $('codeHelp');
+  code.addEventListener('input', function () { var p = code.selectionStart; code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); try { code.setSelectionRange(p, p); } catch (x) {} });
+  $('joinForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (code.value.trim().length < 4) { code.setAttribute('aria-invalid', 'true'); help.textContent = ar ? 'الكود من 4 إلى 6 أحرف.' : 'A room code has 4 to 6 characters.'; help.style.color = 'var(--color-coral-deep)'; code.focus(); return; }
+    code.removeAttribute('aria-invalid'); help.style.color = ''; help.textContent = ar ? 'نموذج فقط: لم يُرسل شيء.' : 'Mockup only: nothing was sent.';
+  });
+
+  function show(s) { $('tFull').hidden = s !== 'full'; $('tLoad').hidden = s !== 'load'; $('sEmpty').hidden = s !== 'empty'; $('sErr').hidden = s !== 'err'; }
+  document.querySelectorAll('input[name="st"]').forEach(function (r) { r.addEventListener('change', function () { show(r.value); }); });
+  $('retry').addEventListener('click', function () { $('st2').checked = true; show('load'); setTimeout(function () { $('st1').checked = true; show('full'); }, 1200); });
+  summary();
+})();
+</script>
+</body>
+</html>

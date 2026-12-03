@@ -80,7 +80,7 @@ describe('login', function () {
     it('still signs users in', function () {
         $user = User::factory()->create();
 
-        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('me.games', absolute: false));
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('me.home', absolute: false));
         $this->assertAuthenticated();
     });
 });

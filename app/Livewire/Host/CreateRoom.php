@@ -2,17 +2,16 @@
 
 namespace App\Livewire\Host;
 
-use App\Enums\Difficulty;
+use App\Actions\CreateHostedRoom;
 use App\Enums\GameMode;
-use App\Enums\HostScreenLocale;
 use App\Game\CategorySelection;
 use App\Game\CategoryVote;
 use App\Game\NotEnoughQuestions;
 use App\Game\PlayerIdentity;
 use App\Game\QuestionPicker;
 use App\Game\QuestionPool;
-use App\Game\RoomManager;
 use App\Game\RoomSettings;
+use App\Game\SetupRules;
 use App\Game\VoteSettings;
 use App\Models\Category;
 use App\Support\Analytics;
@@ -165,14 +164,14 @@ class CreateRoom extends Component
     #[Computed]
     public function settings(): RoomSettings
     {
-        return new RoomSettings(
+        return SetupRules::settings(
             // A Vote-mode room keeps its categories in the pool (room_category_pool), not here.
-            categoryIds: $this->isVote() ? [] : CategorySelection::normalize($this->categoryIds),
-            questionCount: $this->questionCount,
-            secondsPerQuestion: $this->secondsPerQuestion,
-            difficulty: Difficulty::tryFrom($this->difficulty),
-            hostScreenLocale: HostScreenLocale::tryFrom($this->hostScreenLocale) ?? HostScreenLocale::Both,
-            showPhotos: $this->photos !== 'off',
+            $this->isVote() ? [] : $this->categoryIds,
+            $this->questionCount,
+            $this->secondsPerQuestion,
+            $this->difficulty,
+            $this->hostScreenLocale,
+            photos: $this->photos !== 'off',
             doubleFinal: $this->doubleFinal !== 'off',
         );
     }
@@ -265,7 +264,7 @@ class CreateRoom extends Component
         return $this->categoryIds !== [] && $this->available >= $this->questionCount;
     }
 
-    public function create(RoomManager $rooms, PlayerIdentity $identity): mixed
+    public function create(CreateHostedRoom $createRoom, PlayerIdentity $identity): mixed
     {
         $host = $identity->user() ?? abort(403);
         $this->validate();
@@ -277,18 +276,13 @@ class CreateRoom extends Component
         }
 
         try {
-            $room = $rooms->create($host, $this->settings, $this->vote);
+            // The one way a host's room is made from a screen: the dashboard's quick form and "Host again" end in the same action.
+            $room = $createRoom($host, $this->settings, $this->vote);
         } catch (NotEnoughQuestions $e) {
             $this->addError('questionCount', __('Only :available questions match this choice, but you picked :count.', ['available' => $e->available, 'count' => $e->needed]));
 
             return null;
         }
-
-        Analytics::flash('room_created', [
-            'difficulty' => $this->difficulty,
-            'question_count' => $room->settings->questionCount,
-            'categories_count' => count($this->vote->poolIds ?? $room->settings->categoryIds),
-        ]);
 
         return $this->redirectRoute('host.lobby', ['room' => $room->code], navigate: false);
     }
@@ -305,14 +299,8 @@ class CreateRoom extends Component
                 'poolIds' => ['array'],
                 'poolIds.*' => ['integer', $topLevel],
                 'voteEvery' => [Rule::in(VoteSettings::EVERY)],
-            ] : [
-                'categoryIds' => ['required', 'array', 'min:1'],
-                'categoryIds.*' => [Rule::exists('categories', 'id')->where('is_active', true)],
-            ]),
-            'questionCount' => [Rule::in(RoomSettings::QUESTION_COUNTS)],
-            'secondsPerQuestion' => [Rule::in(RoomSettings::SECONDS_PER_QUESTION)],
-            'difficulty' => [Rule::in([...array_column(Difficulty::cases(), 'value'), 'mixed'])],
-            'hostScreenLocale' => [Rule::enum(HostScreenLocale::class)],
+            ] : SetupRules::categories()),
+            ...SetupRules::common(),
             'photos' => [Rule::in(['on', 'off'])],
             'doubleFinal' => [Rule::in(['on', 'off'])],
         ];
@@ -322,8 +310,7 @@ class CreateRoom extends Component
     protected function messages(): array
     {
         return [
-            'categoryIds.required' => __('Pick at least one category.'),
-            'categoryIds.min' => __('Pick at least one category.'),
+            ...SetupRules::messages(),
             'firstCategoryId.required' => __('Pick the first category.'),
         ];
     }

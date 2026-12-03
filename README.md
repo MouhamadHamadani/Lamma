@@ -28,8 +28,9 @@ The tests run in the `testing` environment: `.env.testing` (committed) points at
 
 ## Destructive commands refuse by default
 
-`php artisan migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback` and `db:wipe` **refuse to run** in production, and on a development machine unless you set `LAMMA_ALLOW_DESTRUCTIVE=true`.
-Your local MySQL holds the seeded content and test accounts; this stops a command (yours or an assistant's) from emptying it by accident.
+`php artisan migrate:fresh`, `migrate:refresh`, `migrate:reset` and `db:wipe` **refuse to run** in production, and on a development machine unless you set `LAMMA_ALLOW_DESTRUCTIVE=true`.
+Your local MySQL holds the seeded content and test accounts; this stops a command (yours or an assistant's) from emptying it by accident. `migrate:rollback` is not blocked: it only undoes the last
+batch of migrations, and it is how a bad deploy is backed out.
 
 To reset the local database on purpose:
 

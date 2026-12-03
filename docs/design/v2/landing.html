@@ -1,0 +1,495 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lamma quiz game</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Lamma is a bilingual Arabic and English quiz party game: questions on the big screen, answers on every phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: Split Studio · genre: playful · theme: Hum (deal 2/3, seed lamma-bilingual-arabic-english-3697·1b35ec72·2026-10-31·r0) · job: try · draw: ae67de
+ * hero: Corridor · nav: banner over a retracting bar · footer: letter close · imagery: the product built at full fidelity · signature: four answer tiles pressed on a torn paper strip, one pops to its colour
+ * axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · waive 39b · one row of four tiles, no other control past 54px · the answer tiles under the planet question are the game's big tap targets, Venus and Mars among them */
+/* Hallmark · answered F19 · display runs 800 and 700 while body runs 400 and 600, two faces and never more than two weights each */
+/* Hallmark · dismissed 3 · the podium bars differ in height and colour and carry ranks, not icons over headings */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, the pinned stage carries three built states so each panel needed its own legible mock rather than one reused picture */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-sticky: 200; --z-sticky-nav: 300;
+  --bar-h: 72px;
+  /* Lamma brand */
+  --color-paper: #FFF7EC; --color-paper-2: #FBEBD3; --color-paper-3: #F3DDBC;
+  --color-ink: #1B1F4B; --color-ink-2: #2D3270; --color-muted: #4B4F75; --color-rule: #EADBC3;
+  --color-coral: #FF5A5F; --color-coral-deep: #C2343A; --color-sun: #FFC23C; --color-sun-deep: #D9A01F; --color-teal: #2EC4B6; --color-teal-deep: #1F8F85;
+  --color-accent: var(--color-coral); --color-accent-deep: var(--color-coral-deep); --color-accent-ink: var(--color-ink);
+  --color-tint-coral: #FFD9DA; --color-tint-teal: #CDF1EC; --color-tint-sun: #FFEBC0;
+  --color-card: #FFFBF4; --color-edge: #E4D2B4; --color-fringe: #FFFDF8; --color-focus: var(--color-ink);
+  --font-display: "Baloo Bhaijaan 2", "IBM Plex Sans Arabic", ui-rounded, sans-serif; --font-body: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 24px; --radius-stock: 16px; --radius-input: 14px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px rgb(27 31 75 / 0.08), 0 14px 30px -16px rgb(27 31 75 / 0.35);
+  --color-ink-deep: #0E1130; --shadow-btn: 2px calc(var(--edge) + 4px) 10px -3px rgb(27 31 75 / 0.32); --hi: rgb(255 255 255 / .35);
+  --tracking-display: -0.01em; --display-weight: 800; --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --tear-a1: polygon(0.00% 15px,1.67% 14px,3.33% 15px,5.00% 16px,6.67% 15px,8.33% 13px,10.00% 16px,11.67% 17px,13.33% 14px,15.00% 15px,16.67% 13px,18.33% 14px,20.00% 10px,21.67% 11px,23.33% 15px,25.00% 18px,26.67% 22px,28.33% 25px,30.00% 21px,31.67% 23px,33.33% 26px,35.00% 23px,36.67% 23px,38.33% 23px,40.00% 15px,41.67% 12px,43.33% 13px,45.00% 15px,46.67% 20px,48.33% 22px,50.00% 21px,51.67% 21px,53.33% 18px,55.00% 15px,56.67% 12px,58.33% 11px,60.00% 13px,61.67% 13px,63.33% 12px,65.00% 15px,66.67% 15px,68.33% 18px,70.00% 24px,71.67% 24px,73.33% 23px,75.00% 19px,76.67% 19px,78.33% 13px,80.00% 14px,81.67% 13px,83.33% 16px,85.00% 15px,86.67% 16px,88.33% 17px,90.00% 16px,91.67% 15px,93.33% 17px,95.00% 16px,96.67% 19px,98.33% 18px,100.00% 18px,100% 100%,0 100%); --tear-b1: polygon(0.00% 21px,1.67% 20px,3.33% 21px,5.00% 22px,6.67% 21px,8.33% 19px,10.00% 22px,11.67% 23px,13.33% 20px,15.00% 21px,16.67% 19px,18.33% 20px,20.00% 16px,21.67% 17px,23.33% 21px,25.00% 24px,26.67% 28px,28.33% 31px,30.00% 27px,31.67% 29px,33.33% 32px,35.00% 29px,36.67% 29px,38.33% 29px,40.00% 21px,41.67% 18px,43.33% 19px,45.00% 21px,46.67% 26px,48.33% 28px,50.00% 27px,51.67% 27px,53.33% 24px,55.00% 21px,56.67% 18px,58.33% 17px,60.00% 19px,61.67% 19px,63.33% 18px,65.00% 21px,66.67% 21px,68.33% 24px,70.00% 30px,71.67% 30px,73.33% 29px,75.00% 25px,76.67% 25px,78.33% 19px,80.00% 20px,81.67% 19px,83.33% 22px,85.00% 21px,86.67% 22px,88.33% 23px,90.00% 22px,91.67% 21px,93.33% 23px,95.00% 22px,96.67% 25px,98.33% 24px,100.00% 24px,100% 100%,0 100%); --tear-a2: polygon(0.00% 19px,1.67% 18px,3.33% 23px,5.00% 24px,6.67% 26px,8.33% 23px,10.00% 22px,11.67% 17px,13.33% 18px,15.00% 15px,16.67% 15px,18.33% 12px,20.00% 16px,21.67% 12px,23.33% 15px,25.00% 11px,26.67% 14px,28.33% 10px,30.00% 15px,31.67% 16px,33.33% 18px,35.00% 17px,36.67% 19px,38.33% 17px,40.00% 21px,41.67% 17px,43.33% 16px,45.00% 18px,46.67% 21px,48.33% 23px,50.00% 22px,51.67% 25px,53.33% 24px,55.00% 19px,56.67% 20px,58.33% 19px,60.00% 25px,61.67% 27px,63.33% 26px,65.00% 27px,66.67% 29px,68.33% 24px,70.00% 24px,71.67% 24px,73.33% 22px,75.00% 17px,76.67% 16px,78.33% 12px,80.00% 14px,81.67% 20px,83.33% 25px,85.00% 26px,86.67% 27px,88.33% 26px,90.00% 22px,91.67% 17px,93.33% 17px,95.00% 15px,96.67% 21px,98.33% 20px,100.00% 24px,100% 100%,0 100%); --tear-b2: polygon(0.00% 25px,1.67% 24px,3.33% 29px,5.00% 30px,6.67% 32px,8.33% 29px,10.00% 28px,11.67% 23px,13.33% 24px,15.00% 21px,16.67% 21px,18.33% 18px,20.00% 22px,21.67% 18px,23.33% 21px,25.00% 17px,26.67% 20px,28.33% 16px,30.00% 21px,31.67% 22px,33.33% 24px,35.00% 23px,36.67% 25px,38.33% 23px,40.00% 27px,41.67% 23px,43.33% 22px,45.00% 24px,46.67% 27px,48.33% 29px,50.00% 28px,51.67% 31px,53.33% 30px,55.00% 25px,56.67% 26px,58.33% 25px,60.00% 31px,61.67% 33px,63.33% 32px,65.00% 33px,66.67% 35px,68.33% 30px,70.00% 30px,71.67% 30px,73.33% 28px,75.00% 23px,76.67% 22px,78.33% 18px,80.00% 20px,81.67% 26px,83.33% 31px,85.00% 32px,86.67% 33px,88.33% 32px,90.00% 28px,91.67% 23px,93.33% 23px,95.00% 21px,96.67% 27px,98.33% 26px,100.00% 30px,100% 100%,0 100%);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: var(--space-3xl); scroll-behavior: smooth; }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.6; -webkit-font-smoothing: antialiased; background-image: var(--grain), var(--fibre); }
+html[data-l="ar"] { --tracking-display: 0; }
+html[data-l="ar"] .en { display: none; } html:not([data-l="ar"]) .ar { display: none; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+::selection { background: var(--color-sun); color: var(--color-ink); } html { scrollbar-color: var(--color-muted) var(--color-paper); } body { caret-color: var(--color-coral); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.05; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+html[data-l="ar"] h1, html[data-l="ar"] h2 { line-height: 1.3; }
+h1 { max-width: 20ch; font-size: var(--text-display); } h2 { max-width: 30ch; font-size: var(--text-section); } h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; font-weight: 700; }
+p { margin: 0; text-wrap: pretty; } p:not([class]) { max-width: 65ch; }
+.lead { font-size: var(--text-lead); line-height: 1.5; max-width: 52ch; color: var(--color-muted); }
+svg { display: block; } [hidden] { display: none !important; } button, input { font: inherit; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+mark { background: color-mix(in oklab, var(--color-sun) 70%, transparent); color: inherit; padding-inline: var(--space-2xs); box-decoration-break: clone; }
+
+/* controls: card stock that presses down */
+.btn { --edge: 5px; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 54px; padding-inline: var(--space-lg); border: 0; border-radius: var(--radius-stock); font-weight: 600; font-size: var(--text-md); text-decoration: none; cursor: pointer; white-space: nowrap; color: var(--color-ink); background: var(--grain), var(--fibre), var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), 0 var(--edge) 0 0 var(--color-edge); transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap); }
+.btn:hover { --edge: 7px; translate: 0 -2px; } .btn:active { --edge: 1px; translate: 0 4px; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn--primary { background: var(--grain), var(--fibre), var(--color-accent); box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep), var(--shadow-btn); transition-timing-function: var(--ease-spring); }
+.btn--quiet { background: transparent; box-shadow: inset 0 0 0 2px var(--color-ink); --edge: 0px; } .btn--quiet:hover { background: var(--color-tint-sun); translate: 0 -2px; box-shadow: inset 0 0 0 2px var(--color-ink); } .btn--quiet:active { translate: 0 2px; }
+.btn--sm { min-height: 46px; padding-inline: var(--space-md); --edge: 4px; }
+
+/* top: banner scrolls away, the bar stays */
+.banner { background: var(--color-sun); color: var(--color-ink); text-align: center; font-size: var(--text-sm); font-weight: 400; padding-block: var(--space-xs); padding-inline: var(--space-md); }
+.bar { position: sticky; top: 0; z-index: var(--z-sticky-nav); height: var(--bar-h); background: var(--grain), var(--fibre), var(--color-paper); box-shadow: 0 1px 0 var(--color-rule); }
+.bar .container { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); }
+.logo { display: inline-flex; align-items: center; gap: var(--space-sm); text-decoration: none; color: var(--color-ink); }
+.mark { width: 52px; height: 46px; filter: drop-shadow(3px 3px 0 var(--color-ink)); overflow: visible; }
+#m-mark .t { fill: var(--color-teal); } #m-mark .s { fill: var(--color-sun); } #m-mark .c { fill: var(--color-coral); }
+#m-mark .o { stroke: var(--color-ink); stroke-width: 5; stroke-linejoin: round; }
+#m-mark .q { fill: none; stroke: var(--color-paper); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; } #m-mark .qd { fill: var(--color-paper); }
+.wm { font-family: var(--font-display); font-weight: 800; font-size: 2.1rem; line-height: 1; color: var(--color-ink); letter-spacing: 0.01em; }
+.wm.ar { color: var(--color-coral-deep); }
+.wm--dark, .wm--dark.ar { color: var(--color-paper); }
+.links { display: flex; gap: var(--space-xl); font-weight: 400; }
+.links a { text-decoration: none; padding-block: var(--space-xs); } .links a:hover { text-decoration: underline; }
+.acts { display: flex; align-items: center; gap: var(--space-md); }
+.lang { min-height: 44px; min-width: 44px; padding-inline: var(--space-md); border: 2px solid var(--color-ink); border-radius: var(--radius-pill); background: transparent; color: var(--color-ink); font-weight: 600; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.lang:hover { background: var(--color-tint-sun); }
+
+/* hero: Corridor */
+.hero { position: relative; min-height: 780px; display: flex; flex-direction: column; }
+.hero__text { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--space-lg); padding-block: var(--space-xl); }
+.hero__text h1 { max-width: 14ch; font-size: clamp(3rem, 6.4vw + 0.5rem, 6.25rem); }
+.hero__text .lead { max-width: 34ch; }
+.hero__acts { display: flex; flex-wrap: wrap; gap: var(--space-md); justify-content: center; margin-block-start: var(--space-xs); }
+.tear { position: relative; isolation: isolate; }
+.tear::before, .tear::after { content: ""; position: absolute; inset: 0; z-index: -1; }
+.tear::before { background: var(--color-fringe); clip-path: var(--tear-a); }
+.tear::after { background: var(--grain), var(--fibre), var(--tear-fill); clip-path: var(--tear-b); }
+.strip { --tear-a: var(--tear-a1); --tear-b: var(--tear-b1); --tear-fill: var(--color-paper-3); padding-block: var(--space-2xl) var(--space-xl); }
+.strip .container { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); }
+.strip__q { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); text-align: center; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); width: 100%; max-width: 1040px; padding-block-start: var(--space-md); }
+.tile { --edge: 6px; position: relative; display: flex; align-items: center; gap: var(--space-sm); min-height: 96px; padding-inline: var(--space-md); border: 0; border-radius: 20px; font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); color: var(--color-ink); cursor: pointer; text-align: start; background: var(--grain), var(--fibre), var(--tc); box-shadow: inset 0 2px 0 var(--hi), 0 var(--edge) 0 0 var(--te); transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap), opacity var(--dur-short) var(--ease-out); }
+.tile:hover { --edge: 8px; translate: 0 -2px; } .tile:active { --edge: 1px; translate: 0 5px; }
+.tile svg { width: 32px; height: 32px; flex: none; }
+.tile--a { --tc: var(--color-coral); --te: var(--color-coral-deep); } .tile--b { --tc: var(--color-teal); --te: var(--color-teal-deep); } .tile--c { --tc: var(--color-sun); --te: var(--color-sun-deep); } .tile--d { --tc: var(--color-ink); --te: var(--color-ink-deep); color: var(--color-paper); }
+.tiles.is-open .tile { opacity: .35; pointer-events: none; }
+.tiles.is-open .tile.is-right { opacity: 1; --edge: 10px; translate: 0 -6px; transition-timing-function: var(--ease-spring); }
+.badge { position: absolute; inset-block-start: -16px; inset-inline-start: 50%; translate: -50% 0; padding: var(--space-2xs) var(--space-md); border-radius: var(--radius-pill); background: var(--color-card); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; box-shadow: 0 0 0 2px var(--color-ink); display: none; }
+.tiles.is-open .is-right .badge { display: block; }
+
+/* sections */
+.sec { padding-block: var(--section-gap); }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); margin-block-end: var(--space-2xl); }
+
+/* pinned run */
+.pin { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-3xl); align-items: start; }
+.stage { position: sticky; top: calc(var(--bar-h) + var(--space-xl)); }
+.panels { display: grid; }
+.panel { min-height: 68svh; display: flex; flex-direction: column; justify-content: center; gap: var(--space-md); }
+.panel h3 { font-size: var(--text-3xl); line-height: 1.1; } .panel p:not([class]) { font-size: var(--text-lead); color: var(--color-muted); line-height: 1.5; }
+.panel .step { width: 48px; height: 48px; border-radius: var(--radius-pill); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); background: var(--pc); color: var(--color-ink); box-shadow: 0 3px 0 0 var(--pe); }
+
+/* the built screens (cqw so they scale) */
+.host { position: relative; aspect-ratio: 16 / 10; container-type: inline-size; border-radius: var(--radius-card); background: var(--grain), var(--fibre), var(--color-card); box-shadow: var(--shadow-card); font-family: var(--font-display); overflow: hidden; }
+.hl { position: absolute; inset: 0; padding: 3.4cqw 20cqw 3.4cqw 3.4cqw; display: flex; flex-direction: column; gap: 2.2cqw; opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.stage[data-state="1"] .s1, .stage[data-state="2"] .s2, .stage[data-state="3"] .s3 { opacity: 1; }
+.no-js .s1 { opacity: 1; }
+.note { font-family: var(--font-body); font-size: 2cqw; color: var(--color-muted); text-align: center; }
+.code { display: flex; justify-content: center; gap: 1.6cqw; padding-block: 1cqw; direction: ltr; }
+.code b { width: 11cqw; height: 13.5cqw; display: grid; place-items: center; font-size: 8.4cqw; font-weight: 800; border-radius: 1.8cqw; background: var(--cc); box-shadow: 0 .8cqw 0 0 var(--ce); rotate: var(--r); }
+.pills { display: flex; justify-content: center; gap: 1.6cqw; flex-wrap: nowrap; margin-block-start: auto; }
+.pill { display: flex; align-items: center; gap: 1cqw; padding: 1cqw 2cqw 1cqw 1cqw; border-radius: var(--radius-pill); font-size: 2.1cqw; font-weight: 700; background: var(--color-tint-teal); box-shadow: 0 0 0 .3cqw var(--color-teal); }
+.pill.off { background: var(--color-card); box-shadow: none; border: .3cqw dashed var(--color-edge); color: var(--color-muted); }
+.pill i { width: 4.4cqw; height: 4.4cqw; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 2.2cqw; background: var(--color-teal); box-shadow: 0 0 0 .3cqw var(--color-ink); }
+.pill.off i { background: var(--color-paper-3); }
+.pill small { font-family: var(--font-body); font-size: 1.6cqw; font-weight: 400; }
+.qrow { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-body); font-size: 1.9cqw; color: var(--color-muted); }
+.ring { width: 9cqw; height: 9cqw; border-radius: 50%; display: grid; place-items: center; font-size: 4cqw; font-weight: 800; background: conic-gradient(var(--color-sun) 0 62%, var(--color-rule) 0); position: relative; }
+.ring::after { content: ""; position: absolute; inset: 1.1cqw; border-radius: 50%; background: var(--color-card); }
+.ring span { position: relative; z-index: 1; }
+.qtext { font-size: 4.2cqw; font-weight: 800; line-height: 1.15; }
+.qtext .sub { display: block; font-size: 2.6cqw; font-weight: 700; color: var(--color-muted); margin-block-start: .6cqw; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqw; margin-block-start: auto; }
+.mt { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; min-height: 10.5cqw; padding-inline: 2cqw; border-radius: 2cqw; font-size: 2.8cqw; font-weight: 700; color: var(--color-ink); background: var(--grain), var(--tc); box-shadow: 0 .7cqw 0 0 var(--te); }
+.mt svg { width: 3.2cqw; height: 3.2cqw; flex: none; } .mt--d { color: var(--color-paper); }
+.mt .tx { flex: 1; display: flex; justify-content: space-between; gap: 1cqw; }
+.mt.is-fade { opacity: .35; }
+.s3 { flex-direction: row; gap: 3cqw; }
+.reveal-tile { flex: 1.25; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1cqw; border-radius: 3cqw; font-size: 6cqw; font-weight: 800; background: var(--grain), var(--color-teal); box-shadow: 0 1.2cqw 0 0 var(--color-teal-deep), 0 0 0 .5cqw var(--color-ink); }
+.reveal-tile .badge { display: block; font-size: 1.7cqw; inset-block-start: -2cqw; }
+.board { flex: 1; border-radius: 2.6cqw; background: var(--color-ink); color: var(--color-paper); padding: 2.4cqw; display: flex; flex-direction: column; gap: 1.2cqw; font-size: 2.3cqw; font-weight: 700; }
+.board .bh { margin: 0 0 .6cqw; font-size: 2cqw; font-weight: 700; font-family: var(--font-body); color: var(--color-paper-3); }
+.board li { display: flex; align-items: center; gap: 1.2cqw; padding: 1cqw 1.2cqw; border-radius: 1.4cqw; } .board li:first-of-type { background: var(--color-ink-2); }
+.board li b { margin-inline-start: auto; } .board li em { font-style: normal; font-size: 1.7cqw; color: var(--color-sun); min-width: 6cqw; text-align: end; }
+.board li > i { width: 3.2cqw; height: 3.2cqw; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 1.7cqw; color: var(--color-ink); background: var(--ac); }
+.phone { position: absolute; inset-inline-end: -5%; inset-block-end: -12%; width: 30%; aspect-ratio: 9 / 17.5; container-type: inline-size; border: 7px solid var(--color-ink); border-radius: 30px; background: var(--color-paper); overflow: hidden; box-shadow: var(--shadow-card); font-family: var(--font-display); }
+.pl { position: absolute; inset: 0; padding: 7cqw 6cqw 6cqw; display: flex; flex-direction: column; gap: 4cqw; opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.stage[data-state="1"] .p1, .stage[data-state="2"] .p2, .stage[data-state="3"] .p3 { opacity: 1; } .no-js .p1 { opacity: 1; }
+.av { width: 18cqw; height: 18cqw; border-radius: 50%; display: grid; place-items: center; font-size: 9cqw; font-weight: 800; background: var(--color-tint-coral); box-shadow: 0 0 0 1.2cqw var(--color-ink); margin: 3cqw auto 0; }
+.pbtn { margin-block-start: auto; min-height: 17cqw; display: flex; align-items: center; justify-content: center; gap: 2cqw; border-radius: 5cqw; font-size: 10cqw; font-weight: 800; background: var(--grain), var(--color-teal); box-shadow: 0 1.6cqw 0 0 var(--color-teal-deep); }
+.pbtn svg { width: 9cqw; height: 9cqw; }
+.pnote { text-align: center; font-family: var(--font-body); font-size: 8.4cqw; color: var(--color-muted); }
+.bar-t { height: 4.4cqw; border-radius: 3cqw; border: .8cqw solid var(--color-ink); background: var(--color-card); overflow: hidden; } .bar-t i { display: block; width: 62%; height: 100%; background: var(--color-sun); }
+.pa { display: flex; flex-direction: column; gap: 3cqw; margin-block-start: auto; }
+.pa .mt { min-height: 19cqw; font-size: 9cqw; border-radius: 5cqw; box-shadow: 0 1.2cqw 0 0 var(--te); padding-inline: 4cqw; } .pa .mt svg { width: 8cqw; height: 8cqw; } .pa .mt .tx { justify-content: flex-start; }
+.p3 { background: var(--color-teal); align-items: center; justify-content: center; text-align: center; }
+.p3 .chk { width: 26cqw; height: 26cqw; border-radius: 50%; background: var(--color-paper); display: grid; place-items: center; } .p3 .chk svg { width: 14cqw; height: 14cqw; }
+.p3 .h5 { margin: 0; font-size: 13cqw; font-weight: 800; } .chip { padding: 1.6cqw 5cqw; border-radius: var(--radius-pill); background: var(--color-sun); font-size: 9cqw; font-weight: 800; box-shadow: 0 1cqw 0 0 var(--color-sun-deep); rotate: -3deg; }
+
+/* languages */
+.lang-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: center; }
+.lang-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+.seg { display: flex; padding: var(--space-2xs); gap: var(--space-2xs); border: 2px solid var(--color-rule); border-radius: var(--radius-stock); background: var(--color-paper-2); border-inline: 2px solid var(--color-rule); width: fit-content; max-width: 100%; margin: 0; }
+.seg input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.seg label { display: inline-flex; align-items: center; flex: 1 1 auto; justify-content: center; min-height: 48px; padding-inline: var(--space-md); border-radius: 12px; font-weight: 400; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.seg input:checked + label { background: var(--color-ink); color: var(--color-paper); font-weight: 700; }
+.seg input:focus-visible + label { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.seg-wrap { display: grid; gap: var(--space-sm); border: 0; padding: 0; margin: 0; min-width: 0; }
+.lang-demo { display: grid; gap: var(--space-xl); }
+.host--q .hl { opacity: 1; padding: 3.4cqw; }
+.host--q[data-m="en"] .ma, .host--q[data-m="ar"] .me { display: none; }
+.host--q[data-m="ar"] { direction: rtl; } .host--q[data-m="ar"] .qtext, .host--q[data-m="ar"] .qrow { text-align: start; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); }
+.pcard { border-radius: var(--radius-card); padding: var(--space-md); background: var(--grain), var(--fibre), var(--color-card); box-shadow: var(--shadow-card); font-family: var(--font-display); }
+.pci { container-type: inline-size; display: grid; gap: var(--space-sm); align-content: start; }
+.pcard .ph { margin: 0; font-family: var(--font-body); font-weight: 600; font-size: 6.2cqw; color: var(--color-muted); }
+.pcard .mt { min-height: 13cqw; font-size: 6.8cqw; border-radius: 3.4cqw; padding-inline: 3.4cqw; box-shadow: 0 1cqw 0 0 var(--te); gap: 2.4cqw; } .pcard .mt svg { width: 5.4cqw; height: 5.4cqw; } .pcard .mt .tx { justify-content: flex-start; }
+
+/* need */
+.need { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-3xl); align-items: start; }
+.rows { border-block-start: 2px solid var(--color-ink); }
+.rows li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: center; min-height: 112px; padding-block: var(--space-lg); border-block-end: 1px solid var(--color-rule); }
+.rows h3 { font-size: var(--text-2xl); } .rows p { color: var(--color-muted); font-size: var(--text-lead); line-height: 1.45; }
+
+/* close */
+.close { --tear-a: var(--tear-a2); --tear-b: var(--tear-b2); --tear-fill: var(--color-ink); color: var(--color-paper); padding-block: var(--section-gap-s) var(--space-2xl); margin-block-start: var(--space-3xl); }
+.close .grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-3xl); align-items: center; }
+.close h2 { color: var(--color-paper); } .close .lead { color: var(--color-paper-3); }
+.close .btn--primary { box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep); }
+.cta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+.join { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); max-width: 440px; }
+.join label { font-weight: 600; color: var(--color-paper-3); }
+.join .row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.join input { flex: 1; min-width: 0; height: 54px; border-radius: var(--radius-input); border: 2px solid var(--color-paper-3); background: var(--color-ink-2); color: var(--color-paper); padding-inline: var(--space-md); font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); letter-spacing: 0.02em; direction: ltr; }
+.join input::placeholder { color: var(--color-paper-3); opacity: .6; }
+.join input:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 3px; }
+.join .btn { background: transparent; color: var(--color-paper); box-shadow: inset 0 0 0 2px var(--color-paper); --edge: 0px; } .join .btn:hover { background: var(--color-ink-2); }
+.join .help { min-height: 1.6em; font-size: var(--text-sm); color: var(--color-sun); }
+.podium { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--space-md); max-width: 560px; margin-inline: auto; width: 100%; padding-block-start: var(--space-3xl); }
+.podium h3 { position: absolute; inset-block-start: 0; inset-inline: 0; text-align: center; max-width: none; font-size: var(--text-3xl); font-weight: 800; }
+.pod { display: grid; gap: var(--space-xs); text-align: center; font-family: var(--font-display); font-weight: 700; }
+.pod .nm { font-size: var(--text-lg); } .pod .sc { font-size: var(--text-sm); color: var(--color-paper-3); font-family: var(--font-body); }
+.pod .bar2 { border-radius: 16px 16px 0 0; display: grid; place-items: start center; padding-block-start: var(--space-md); font-size: var(--text-3xl); font-weight: 800; color: var(--color-ink); background: var(--grain), var(--bc); }
+.pod--1 { order: 2; --bc: var(--color-sun); } .pod--1 .bar2 { height: 220px; } .pod--2 { order: 1; --bc: var(--color-teal); } .pod--2 .bar2 { height: 160px; } .pod--3 { order: 3; --bc: var(--color-coral); } .pod--3 .bar2 { height: 110px; }
+.conf { position: absolute; width: 22px; height: 22px; color: var(--cf); inset-inline-start: var(--x); inset-block-start: var(--y); rotate: var(--r); }
+footer { padding-block: var(--space-3xl) var(--space-xl); }
+.sign { display: grid; gap: var(--space-lg); justify-items: start; }
+.sign p { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; max-width: 30ch; line-height: 1.2; }
+.flinks { display: flex; flex-wrap: wrap; gap: var(--space-xl); font-weight: 400; }
+.sign .legal { margin-block-start: var(--space-xl); font-family: var(--font-body); font-weight: 400; line-height: 1.5; font-size: var(--text-sm); color: var(--color-paper-3); }
+
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; --bar-h: 64px; }
+  .links { display: none; }
+  .tiles { grid-template-columns: 1fr 1fr; } .tile { min-height: 84px; }
+  .hero { min-height: 0; } .strip { margin-block-start: var(--space-xl); }
+  .pin, .lang-grid, .need, .close .grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); }
+  .stage { top: calc(var(--bar-h) + var(--space-sm)); z-index: var(--z-sticky); }
+  .panel { min-height: 40svh; justify-content: flex-start; padding-block: var(--space-lg); }
+  .host { aspect-ratio: 16 / 11; } .phone { inset-inline-end: -2%; inset-block-end: -6%; width: 26%; }
+  .rows li { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); min-height: 0; }
+  .need { gap: var(--space-xl); }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --gap-columns: 16px; --section-gap-s: 56px; --section-gap: 72px; }
+  .wm { font-size: 1.7rem; } .mark { width: 44px; height: 39px; }
+  .acts .btn { display: none; }
+  .tile { font-size: var(--text-lg); padding-inline: var(--space-sm); } .tile svg { width: 26px; height: 26px; }
+  .duo { grid-template-columns: 1fr; } .join .row { flex-wrap: wrap; }
+  .podium { gap: var(--space-xs); } .pod .nm { font-size: var(--text-md); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } .tiles.is-open .tile.is-right { translate: none; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="m-tri" viewBox="0 0 32 32"><path d="M16 4 L29 27 H3 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="m-cir" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="currentColor"/></symbol>
+  <symbol id="m-sq" viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="3" fill="currentColor"/></symbol>
+  <symbol id="m-dia" viewBox="0 0 32 32"><path d="M16 3 L29 16 L16 29 L3 16 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="m-chk" viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="m-mark" viewBox="-4 -2 124 106">
+    <path class="t o" d="M22 14 H52 a16 16 0 0 1 16 16 V44 a16 16 0 0 1 -16 16 H34 L20 72 L21 60 a16 16 0 0 1 -15 -16 V30 a16 16 0 0 1 16 -16 Z"/>
+    <path class="s o" d="M62 6 H92 a16 16 0 0 1 16 16 V36 a16 16 0 0 1 -16 16 L104 66 L82 52 H62 a16 16 0 0 1 -16 -16 V22 a16 16 0 0 1 16 -16 Z"/>
+    <path class="c o" d="M46 38 H74 a16 16 0 0 1 16 16 V68 a16 16 0 0 1 -16 16 H62 L48 98 L50 84 H46 a16 16 0 0 1 -16 -16 V54 a16 16 0 0 1 16 -16 Z"/>
+    <path class="q" d="M53 56 a7 7 0 1 1 11 5.5 c-3 2 -4 3.200 -4 6.500"/><circle class="qd" cx="60" cy="77" r="3"/>
+  </symbol>
+</svg>
+
+<div class="banner"><span class="en">Nothing to install. It all runs in the browser.</span><span class="ar" lang="ar">لا حاجة لتثبيت أي تطبيق. كل شيء يعمل في المتصفح.</span></div>
+
+<nav class="bar" aria-label="Main">
+  <div class="container">
+    <a class="logo" href="#top" aria-label="Lamma">
+      <svg class="mark" role="img" aria-label="Lamma logo mark: three overlapping speech bubbles"><use href="#m-mark"/></svg>
+      <span class="wm en" aria-hidden="true">Lamma</span><span class="wm ar" lang="ar" aria-hidden="true">لمّة</span>
+    </a>
+    <div class="links">
+      <a href="#play"><span class="en">How it plays</span><span class="ar" lang="ar">كيف تُلعب</span></a>
+      <a href="#languages"><span class="en">Languages</span><span class="ar" lang="ar">اللغات</span></a>
+      <a href="#need"><span class="en">What you need</span><span class="ar" lang="ar">ما تحتاجه</span></a>
+    </div>
+    <div class="acts">
+      <button class="lang" type="button" id="langBtn" aria-label="Switch language"><span class="en" lang="ar">عربي</span><span class="ar">EN</span></button>
+      <a class="btn btn--primary btn--sm" href="#host"><span class="en">Host a game</span><span class="ar" lang="ar">ابدأ لعبة</span></a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+<section class="hero">
+  <div class="container hero__text">
+    <h1><span class="en">Quiz night for the whole room</span><span class="ar" lang="ar">سهرة أسئلة لكل اللمّة</span></h1>
+    <p class="lead"><span class="en">Questions on the big screen, answers on every phone.</span><span class="ar" lang="ar">الأسئلة على الشاشة الكبيرة، والأجوبة على كل جوال.</span></p>
+    <div class="hero__acts">
+      <a class="btn btn--primary" href="#host"><span class="en">Host a game</span><span class="ar" lang="ar">ابدأ لعبة</span></a>
+      <a class="btn btn--quiet" href="#join"><span class="en">Join with a code</span><span class="ar" lang="ar">انضم بالكود</span></a>
+    </div>
+  </div>
+  <div class="strip tear">
+    <div class="container">
+      <p class="strip__q"><span class="en">Which planet is called the Red Planet?</span><span class="ar" lang="ar">أي كوكب يُعرف بالكوكب الأحمر؟</span></p>
+      <div class="tiles" id="tiles">
+        <button class="tile tile--a" type="button" data-ans="Venus"><svg aria-hidden="true"><use href="#m-tri"/></svg><span class="en">Venus</span><span class="ar" lang="ar">الزهرة</span></button>
+        <button class="tile tile--b is-right" type="button" data-ans="Mars"><span class="badge"><span class="en">Correct</span><span class="ar" lang="ar">صحيح</span></span><svg aria-hidden="true"><use href="#m-cir"/></svg><span class="en">Mars</span><span class="ar" lang="ar">المريخ</span></button>
+        <button class="tile tile--c" type="button" data-ans="Jupiter"><svg aria-hidden="true"><use href="#m-sq"/></svg><span class="en">Jupiter</span><span class="ar" lang="ar">المشتري</span></button>
+        <button class="tile tile--d" type="button" data-ans="Mercury"><svg aria-hidden="true"><use href="#m-dia"/></svg><span class="en">Mercury</span><span class="ar" lang="ar">عطارد</span></button>
+      </div>
+      <p class="vh" id="tileLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="play">
+  <div class="container">
+    <div class="sec-head"><h2><span class="en">How a round plays</span><span class="ar" lang="ar">كيف تسير الجولة</span></h2></div>
+    <div class="pin">
+      <div class="stage" id="stage" data-state="1">
+        <div class="host" role="img" aria-label="The host screen at three moments of a game: lobby, question, reveal">
+          <div class="hl s1">
+            <p class="note"><span class="en">Type this code on your phone</span><span class="ar" lang="ar">اكتب هذا الكود على هاتفك</span></p>
+            <div class="code"><b style="--cc:var(--color-coral);--ce:var(--color-coral-deep);--r:-4deg">K</b><b style="--cc:var(--color-teal);--ce:var(--color-teal-deep);--r:3deg">7</b><b style="--cc:var(--color-sun);--ce:var(--color-sun-deep);--r:-2deg">M</b><b style="--cc:var(--color-tint-coral);--ce:var(--color-edge);--r:4deg">P</b></div>
+            <ul class="pills">
+              <li class="pill"><i><svg width="60%" height="60%" aria-hidden="true"><use href="#m-chk"/></svg></i><span class="en">Ali</span><span class="ar" lang="ar">علي</span></li>
+              <li class="pill"><i><svg width="60%" height="60%" aria-hidden="true"><use href="#m-chk"/></svg></i><span class="en">Sara</span><span class="ar" lang="ar">سارة</span></li>
+              <li class="pill off"><i>O</i><span class="en">Omar</span><span class="ar" lang="ar">عمر</span></li>
+            </ul>
+          </div>
+          <div class="hl s2">
+            <div class="qrow"><span class="en">Question 3 of 10</span><span class="ar" lang="ar">السؤال 3 من 10</span><div class="ring"><span class="num">14</span></div></div>
+            <p class="qtext"><span class="en">Which is the largest ocean?</span><span class="ar" lang="ar">ما أكبر محيط في العالم؟</span></p>
+            <div class="grid4">
+              <div class="mt" style="--tc:var(--color-coral);--te:var(--color-coral-deep)"><svg aria-hidden="true"><use href="#m-tri"/></svg><span class="tx"><span class="en">Atlantic</span><span class="ar" lang="ar">الأطلسي</span></span></div>
+              <div class="mt" style="--tc:var(--color-teal);--te:var(--color-teal-deep)"><svg aria-hidden="true"><use href="#m-cir"/></svg><span class="tx"><span class="en">Pacific</span><span class="ar" lang="ar">الهادئ</span></span></div>
+              <div class="mt" style="--tc:var(--color-sun);--te:var(--color-sun-deep)"><svg aria-hidden="true"><use href="#m-sq"/></svg><span class="tx"><span class="en">Indian</span><span class="ar" lang="ar">الهندي</span></span></div>
+              <div class="mt mt--d" style="--tc:var(--color-ink);--te:var(--color-ink-deep)"><svg aria-hidden="true"><use href="#m-dia"/></svg><span class="tx"><span class="en">Arctic</span><span class="ar" lang="ar">المتجمد</span></span></div>
+            </div>
+          </div>
+          <div class="hl s3">
+            <div class="reveal-tile"><span class="badge"><span class="en">Correct</span><span class="ar" lang="ar">صحيح</span></span><svg width="9%" height="auto" viewBox="0 0 32 32" aria-hidden="true" style="width:7cqw;height:7cqw"><use href="#m-cir"/></svg><span class="en">Pacific</span><span class="ar" lang="ar">الهادئ</span></div>
+            <div class="board">
+              <p class="bh"><span class="en">Scoreboard</span><span class="ar" lang="ar">الترتيب</span></p>
+              <ul style="display:grid;gap:1.2cqw">
+                <li><i style="--ac:var(--color-sun)">1</i><span class="en">Ali</span><span class="ar" lang="ar">علي</span><em class="num">+100</em><b class="num">300</b></li>
+                <li><i style="--ac:var(--color-teal)">2</i><span class="en">Sara</span><span class="ar" lang="ar">سارة</span><em class="num">+100</em><b class="num">200</b></li>
+                <li><i style="--ac:var(--color-coral)">3</i><span class="en">Omar</span><span class="ar" lang="ar">عمر</span><em class="num">+0</em><b class="num">100</b></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="phone" aria-hidden="true">
+          <div class="pl p1"><div class="av">A</div><p class="pnote"><span class="en">2 of 3 ready</span><span class="ar" lang="ar">2 من 3 جاهزون</span></p><div class="pbtn"><svg><use href="#m-chk"/></svg><span class="en">I’m ready!</span><span class="ar" lang="ar">أنا جاهز!</span></div></div>
+          <div class="pl p2"><div class="bar-t"><i></i></div><div class="pa">
+            <div class="mt" style="--tc:var(--color-coral);--te:var(--color-coral-deep)"><svg><use href="#m-tri"/></svg><span class="tx"><span class="en">Atlantic</span><span class="ar" lang="ar">الأطلسي</span></span></div>
+            <div class="mt" style="--tc:var(--color-teal);--te:var(--color-teal-deep)"><svg><use href="#m-cir"/></svg><span class="tx"><span class="en">Pacific</span><span class="ar" lang="ar">الهادئ</span></span></div>
+            <div class="mt" style="--tc:var(--color-sun);--te:var(--color-sun-deep)"><svg><use href="#m-sq"/></svg><span class="tx"><span class="en">Indian</span><span class="ar" lang="ar">الهندي</span></span></div>
+            <div class="mt mt--d" style="--tc:var(--color-ink);--te:var(--color-ink-deep)"><svg><use href="#m-dia"/></svg><span class="tx"><span class="en">Arctic</span><span class="ar" lang="ar">المتجمد</span></span></div></div></div>
+          <div class="pl p3"><div class="chk"><svg><use href="#m-chk"/></svg></div><p class="h5"><span class="en">Correct!</span><span class="ar" lang="ar">صحيح!</span></p><span class="chip num">+100</span></div>
+        </div>
+      </div>
+      <div class="panels">
+        <div class="panel" data-state="1"><span class="step" style="--pc:var(--color-coral);--pe:var(--color-coral-deep)" aria-hidden="true">1</span>
+          <h3><span class="en">Join with a short code</span><span class="ar" lang="ar">انضم بكود قصير</span></h3>
+          <p><span class="en">Friends type the code from the big screen or scan it. A nickname is all it takes.</span><span class="ar" lang="ar">يكتب الأصدقاء الكود الظاهر على الشاشة الكبيرة أو يمسحونه. يكفي اسم مستعار.</span></p></div>
+        <div class="panel" data-state="2"><span class="step" style="--pc:var(--color-teal);--pe:var(--color-teal-deep)" aria-hidden="true">2</span>
+          <h3><span class="en">Questions up front, answers in hand</span><span class="ar" lang="ar">الأسئلة على الشاشة والأجوبة في يدك</span></h3>
+          <p><span class="en">The host screen asks and runs the timer. Every phone shows four coloured answers, each with its own shape.</span><span class="ar" lang="ar">تعرض الشاشة السؤال وتشغّل المؤقت. وعلى كل هاتف أربعة أجوبة ملوّنة، لكل منها شكلها.</span></p></div>
+        <div class="panel" data-state="3"><span class="step" style="--pc:var(--color-sun);--pe:var(--color-sun-deep)" aria-hidden="true">3</span>
+          <h3><span class="en">Points land, then the podium</span><span class="ar" lang="ar">تتجمع النقاط ثم المنصّة</span></h3>
+          <p><span class="en">Scores update after every question. When it ends, play again with the same crowd.</span><span class="ar" lang="ar">تتحدث النقاط بعد كل سؤال. وفي النهاية العبوا مرة أخرى مع نفس اللمّة.</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="languages" style="background:var(--grain),var(--fibre),var(--color-paper-2)">
+  <div class="container lang-grid">
+    <div class="lang-text">
+      <h2><span class="en">Everyone plays in their language</span><span class="ar" lang="ar">كل واحد يلعب بلغته</span></h2>
+      <p class="lead"><span class="en">Arabic and English share one room.</span><span class="ar" lang="ar">العربية والإنجليزية في غرفة واحدة.</span></p>
+      <div class="seg-wrap" role="group" aria-labelledby="hm-l">
+        <span id="hm-l" style="font-weight:600"><span class="en">Host screen shows</span><span class="ar" lang="ar">الشاشة الكبيرة تعرض</span></span>
+        <div class="seg">
+          <input type="radio" name="hm" id="hm-ar" value="ar"><label for="hm-ar" lang="ar">العربية</label>
+          <input type="radio" name="hm" id="hm-en" value="en"><label for="hm-en">English</label>
+          <input type="radio" name="hm" id="hm-both" value="both" checked><label for="hm-both"><span class="en">Both</span><span class="ar" lang="ar">الاثنتين</span></label>
+        </div>
+      </div>
+      <p><span class="en">Each phone picks its own language when it joins.</span><span class="ar" lang="ar">كل هاتف يختار لغته عند الانضمام.</span></p>
+    </div>
+    <div class="lang-demo">
+      <div class="host host--q" id="qhost" data-m="both" aria-live="polite">
+        <div class="hl">
+          <div class="qrow"><span class="me">Question 3 of 10</span><span class="ma" lang="ar">السؤال 3 من 10</span></div>
+          <p class="qtext"><span class="me">Which is the largest ocean?</span><span class="ma sub" lang="ar">ما أكبر محيط في العالم؟</span></p>
+          <div class="grid4">
+            <div class="mt" style="--tc:var(--color-coral);--te:var(--color-coral-deep)"><svg aria-hidden="true"><use href="#m-tri"/></svg><span class="tx"><span class="me">Atlantic</span><span class="ma" lang="ar">الأطلسي</span></span></div>
+            <div class="mt" style="--tc:var(--color-teal);--te:var(--color-teal-deep)"><svg aria-hidden="true"><use href="#m-cir"/></svg><span class="tx"><span class="me">Pacific</span><span class="ma" lang="ar">الهادئ</span></span></div>
+            <div class="mt" style="--tc:var(--color-sun);--te:var(--color-sun-deep)"><svg aria-hidden="true"><use href="#m-sq"/></svg><span class="tx"><span class="me">Indian</span><span class="ma" lang="ar">الهندي</span></span></div>
+            <div class="mt mt--d" style="--tc:var(--color-ink);--te:var(--color-ink-deep)"><svg aria-hidden="true"><use href="#m-dia"/></svg><span class="tx"><span class="me">Arctic</span><span class="ma" lang="ar">المتجمد</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="duo">
+        <div class="pcard"><div class="pci"><p class="ph"><span class="en">Ali’s phone, English</span><span class="ar" lang="ar">هاتف علي، بالإنجليزية</span></p>
+          <div class="mt" style="--tc:var(--color-coral);--te:var(--color-coral-deep)"><svg aria-hidden="true"><use href="#m-tri"/></svg><span class="tx">Atlantic</span></div>
+          <div class="mt" style="--tc:var(--color-teal);--te:var(--color-teal-deep)"><svg aria-hidden="true"><use href="#m-cir"/></svg><span class="tx">Pacific</span></div>
+          <div class="mt" style="--tc:var(--color-sun);--te:var(--color-sun-deep)"><svg aria-hidden="true"><use href="#m-sq"/></svg><span class="tx">Indian</span></div>
+          <div class="mt mt--d" style="--tc:var(--color-ink);--te:var(--color-ink-deep)"><svg aria-hidden="true"><use href="#m-dia"/></svg><span class="tx">Arctic</span></div></div></div>
+        <div class="pcard" dir="rtl" lang="ar"><div class="pci"><p class="ph"><span class="en" dir="ltr">Sara’s phone, Arabic</span><span class="ar">هاتف سارة، بالعربية</span></p>
+          <div class="mt" style="--tc:var(--color-coral);--te:var(--color-coral-deep)"><svg aria-hidden="true"><use href="#m-tri"/></svg><span class="tx">الأطلسي</span></div>
+          <div class="mt" style="--tc:var(--color-teal);--te:var(--color-teal-deep)"><svg aria-hidden="true"><use href="#m-cir"/></svg><span class="tx">الهادئ</span></div>
+          <div class="mt" style="--tc:var(--color-sun);--te:var(--color-sun-deep)"><svg aria-hidden="true"><use href="#m-sq"/></svg><span class="tx">الهندي</span></div>
+          <div class="mt mt--d" style="--tc:var(--color-ink);--te:var(--color-ink-deep)"><svg aria-hidden="true"><use href="#m-dia"/></svg><span class="tx">المتجمد</span></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="need">
+  <div class="container need">
+    <h2><span class="en">What you need</span><span class="ar" lang="ar">ما تحتاجه</span></h2>
+    <ul class="rows">
+      <li><h3><span class="en">One big screen</span><span class="ar" lang="ar">شاشة كبيرة</span></h3><p><span class="en">A laptop or a TV with a browser.</span><span class="ar" lang="ar">لابتوب أو تلفاز فيه متصفح.</span></p></li>
+      <li><h3><span class="en">One phone each</span><span class="ar" lang="ar">جوال لكل لاعب</span></h3><p><span class="en">Any phone with a browser. No app, no account.</span><span class="ar" lang="ar">أي جوال فيه متصفح. بلا تطبيق وبلا حساب.</span></p></li>
+      <li><h3><span class="en">A room code</span><span class="ar" lang="ar">كود الغرفة</span></h3><p><span class="en">The big screen shows it and players type it in.</span><span class="ar" lang="ar">تعرضه الشاشة الكبيرة ويكتبه اللاعبون.</span></p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="close tear" id="host">
+  <div class="container grid">
+    <div class="cta">
+      <h2><span class="en">Ready when the room is</span><span class="ar" lang="ar">جاهزون متى جهزت الغرفة</span></h2>
+      <p class="lead"><span class="en">Open Lamma on the big screen and share the code.</span><span class="ar" lang="ar">افتح لمّة على الشاشة الكبيرة وشارك الكود.</span></p>
+      <div><a class="btn btn--primary" href="#host"><span class="en">Host a game</span><span class="ar" lang="ar">ابدأ لعبة</span></a></div>
+      <form class="join" id="join" data-endpoint="" novalidate>
+        <label for="code"><span class="en">Got a room code?</span><span class="ar" lang="ar">عندك كود غرفة؟</span></label>
+        <div class="row"><input id="code" name="code" maxlength="6" autocomplete="off" inputmode="text" placeholder="K7MP" aria-describedby="codeHelp"><button class="btn btn--quiet" type="submit"><span class="en">Join</span><span class="ar" lang="ar">انضم</span></button></div>
+        <p class="help" id="codeHelp" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="podium" role="img" aria-label="Final podium: Ali first, Sara second, Omar third">
+      <span class="conf" style="--x:4%;--y:10%;--r:12deg;--cf:var(--color-coral)" aria-hidden="true"><svg width="22" height="22"><use href="#m-tri"/></svg></span>
+      <span class="conf" style="--x:88%;--y:4%;--r:-8deg;--cf:var(--color-teal)" aria-hidden="true"><svg width="22" height="22"><use href="#m-cir"/></svg></span>
+      <span class="conf" style="--x:84%;--y:30%;--r:20deg;--cf:var(--color-sun)" aria-hidden="true"><svg width="22" height="22"><use href="#m-sq"/></svg></span>
+      <span class="conf" style="--x:6%;--y:22%;--r:0deg;--cf:var(--color-paper)" aria-hidden="true"><svg width="22" height="22"><use href="#m-dia"/></svg></span>
+      <h3><span class="en">Ali wins!</span><span class="ar" lang="ar">علي يفوز!</span></h3>
+      <div class="pod pod--2"><span class="nm"><span class="en">Sara</span><span class="ar" lang="ar">سارة</span></span><span class="sc num">200</span><div class="bar2 num">2</div></div>
+      <div class="pod pod--1"><span class="nm"><span class="en">Ali</span><span class="ar" lang="ar">علي</span></span><span class="sc num">300</span><div class="bar2 num">1</div></div>
+      <div class="pod pod--3"><span class="nm"><span class="en">Omar</span><span class="ar" lang="ar">عمر</span></span><span class="sc num">100</span><div class="bar2 num">3</div></div>
+    </div>
+  </div>
+  <footer>
+    <div class="container sign">
+      <a class="logo" href="#top" aria-label="Lamma"><svg class="mark" aria-hidden="true"><use href="#m-mark"/></svg><span class="wm wm--dark en" aria-hidden="true">Lamma</span><span class="wm wm--dark ar" lang="ar" aria-hidden="true">لمّة</span></a>
+      <p><span class="en">A quiz party game for friends and family.</span><span class="ar" lang="ar">لعبة أسئلة وسهرات للأصدقاء والعائلة.</span></p>
+      <div class="flinks"><a href="#host"><span class="en">Host a game</span><span class="ar" lang="ar">ابدأ لعبة</span></a><a href="#join"><span class="en">Join with a code</span><span class="ar" lang="ar">انضم بالكود</span></a><a href="#top"><span class="en">Log in</span><span class="ar" lang="ar">تسجيل الدخول</span></a></div>
+      <p class="legal"><span class="num">2026</span> Lamma</p>
+    </div>
+  </footer>
+</section>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.add('js');
+  var langBtn = document.getElementById('langBtn');
+  function setLang(l) { root.setAttribute('data-l', l); root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr'; langBtn.setAttribute('aria-label', l === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'); }
+  setLang('en');
+  langBtn.addEventListener('click', function () { setLang(root.getAttribute('data-l') === 'ar' ? 'en' : 'ar'); });
+
+  var tiles = document.getElementById('tiles'), live = document.getElementById('tileLive');
+  tiles.addEventListener('click', function (e) {
+    var t = e.target.closest('.tile'); if (!t) return;
+    tiles.classList.add('is-open');
+    var ar = root.getAttribute('data-l') === 'ar';
+    live.textContent = t.classList.contains('is-right') ? (ar ? 'صحيح، الجواب المريخ' : 'Correct, the answer is Mars') : (ar ? 'ليس هذه المرة، الجواب المريخ' : 'Not quite, the answer is Mars');
+    setTimeout(function () { tiles.classList.remove('is-open'); }, 3200);
+  });
+
+  var stage = document.getElementById('stage'), panels = document.querySelectorAll('.panel');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) stage.setAttribute('data-state', en.target.getAttribute('data-state')); }); }, { rootMargin: '-45% 0px -45% 0px' });
+    panels.forEach(function (p) { io.observe(p); });
+  }
+
+  var qh = document.getElementById('qhost');
+  document.querySelectorAll('input[name="hm"]').forEach(function (r) { r.addEventListener('change', function () { qh.setAttribute('data-m', r.value); }); });
+
+  document.getElementById('code').addEventListener('input', function (e) { var t = e.target, p = t.selectionStart; t.value = t.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); t.setSelectionRange(p, p); });
+  var f = document.getElementById('join'), inp = document.getElementById('code'), help = document.getElementById('codeHelp');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = inp.value.trim();
+    var ar = root.getAttribute('data-l') === 'ar';
+    if (v.length < 4) { inp.setAttribute('aria-invalid', 'true'); help.textContent = ar ? 'الكود من 4 إلى 6 أحرف.' : 'A room code has 4 to 6 characters.'; inp.focus(); return; }
+    inp.removeAttribute('aria-invalid');
+    help.textContent = ar ? 'لم يُرسل شيء: النموذج غير موصول بعد.' : 'Nothing was sent: this form is not connected yet.';
+  });
+})();
+</script>
+
+</body></html>

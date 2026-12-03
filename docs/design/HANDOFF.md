@@ -7,7 +7,7 @@ The UI spec for the Lamma quiz game, which runs on Laravel with Livewire 3, Alpi
 | Path | What it is |
 | --- | --- |
 | `HANDOFF.md` | This spec |
-| `lamma-theme.css` | Tailwind v4 `@theme` tokens + `sticker` / `wordmark` utilities. Import it into `resources/css/app.css` |
+| `lamma-theme.css` | Tailwind v4 `@theme` tokens + the surface utilities (`paper`, `card-surface`, `rule-top`, `card-stock`) and the deprecated `sticker` / `wordmark` utilities. Import it into `resources/css/app.css` |
 | `screens/*.html` | Static reference screens exported from the design canvas. Open them in a browser. They use hard-coded inline styles, so they're **reference only**; rebuild them with the tokens and Blade components below |
 | `lamma-mark-rebuild.svg` | A rebuild of the logo mark. **Replace it with the official `lamma-icon.svg` / `lamma-logo-*.svg` from the brand kit** |
 
@@ -47,27 +47,56 @@ All values live in `lamma-theme.css`. Use the token names, not hex values.
 | Phone title | display | 34–40px / 800 |
 | Phone question | display | 25px / 700 (AR 27px) |
 | Phone answer | display | 22px / 700 (AR 24px) |
-| Body | sans | 16–18px / 400–500, line-height 1.6 |
-| Label | sans | 15–16px / 600–700 |
-| Eyebrow | sans | 14–15px / 700, uppercase, 1.5px tracking. **EN only**: in Arabic, no tracking and no uppercase |
+| Body | sans | 16–18px / 400, line-height 1.6 |
+| Label | sans | 15–16px / 600, sentence case, untracked |
+| Eyebrow | sans | (Phase 16A) none: a small heading above a title is a plain 600 label in sentence case. The tracked uppercase eyebrow is gone outside the game too |
 
 Numbers (scores, timers, room codes) use the display font at 800. Use Western digits in both languages, as the Knowledge Base says.
 
 ---
 
-## 2. Signature style: the "sticker"
+## 2. Surfaces: card stock (Phase 16A, "Hum")
 
-The brand look is a thick navy outline (3px) with a hard offset shadow and no blur: `sticker-sm` 3px, `sticker` 4px, `sticker-lg` 6px.
+From Phase 16A every screen **outside the live game** uses one surface language, taken from `docs/design/v2/landing.html` and `dashboard.html` (CSS only: nothing of the mockups' scripts, notes or example content came across). The brand (colours, logo, type families) did not change. The idea is **card stock that presses**: paper with a fine grain, cards that sit on it with a soft shadow, and controls that are a card pressed into the page by a hard bottom edge.
 
-- **Use it on:** primary buttons, answer tiles, room-code letters, the selected language option, the selected category, the "Your game" summary card, the big "I'm ready!" button and the avatar in the phone lobby.
-- **On navy surfaces:** the shadow colour is `navy-900`. The one exception is the "Host a game" / sun CTA on the landing page's navy band, which gets a **coral** shadow.
+**Tokens added** (`resources/css/lamma-theme.css`; the old names are unchanged): `paper-2` `#FBEBD3` (a band or a well), `paper-3` `#F3DDBC` (skeletons, the torn strip), `rule-soft` `#EADBC3` (hairlines), `card` `#FFFBF4` (a card), `edge` `#E4D2B4` (the edge under a cream control), `sun-deep` `#D9A01F`, `teal-deep` `#1F8F85`, and the inline data URIs `--grain` and `--fibre`. `coral-700` is the mockups' "coral-deep".
+
+**Utilities**
+- `paper`: the page, cream with grain and fibre. Leave it off where confetti, a timer or a flat navy or teal screen must stay crisp (the navy auth panel is flat).
+- `card-surface`: radius 24, grain, a soft shadow, **no outline**. `<x-lamma.card>` is this.
+- `rule-top`: a 2px navy rule that opens a section. `<x-lamma.section>` is this.
+- `card-stock`: the control recipe. Radius 14, an inset 2px navy ring and a hard bottom edge of 4px (`--edge-color` sets its colour: coral-700 under coral, navy-900 under navy, `sun-deep`, `teal-deep`, `edge` under cream). **Hover** lifts 1px and the edge grows to 6px; **active** presses 3px and the edge shrinks to 1px; 120 ms, `translate` and `box-shadow` only, never `transition: all`. **Disabled** is the native `disabled` attribute: 55% opacity, no edge, `not-allowed`. Reduced motion removes the lift and the press.
+
+**Controls**
+- Variants: `primary` (coral), `quiet` (a ring on paper), `danger` (coral-700 text and ring), `link` (a plain text link); plus `teal`, `dark` and `sun` fills. `outline` and `ghost` still work as the old names of `quiet` and `link`.
+- Sizes: **sm 40px** in app screens (dashboard, settings, tables, dialogs) and **md 56px** on the landing page and the auth pages; two sizes at most on one screen. `lg` 64px is for the live game. Every control has a 44px hit area (a 2px invisible inset on a 40px one).
+- Inputs: radius 12, a 2px `ink-muted` border, and the focus ring as an **outline**, never a border change. 48px on auth and join, 40px in app screens. The segmented control and the category toggle are 40px and 48px, in a `paper-2` well.
+- **Focus ring (replaces the sun ring of section 8):** 3px solid **navy**, offset 3px, `:focus-visible` only; sun inside a navy surface. Every interactive element has one.
+
+**Type: four weights.** `Baloo Bhaijaan 2` at **700 and 800** for headings, numbers and the wordmark only. `IBM Plex Sans Arabic` at **400 and 600** for everything else. No 500, no bold body text. Labels, table heads and captions are body face, **sentence case, untracked**: the tracked uppercase eyebrow of section 1 is gone from every screen outside the game. (Arabic never had either.) A room code or a one-time code may keep wide spacing between its characters: that is a value, not a label. Fonts are self-hosted at build time; there is no Google Fonts link.
+
+**New components** (all in the `/_components` gallery, both languages): `card`, `section`, `field`, `table` (horizontal rules only; under 40rem a row restacks into labelled blocks), `empty-state`, `error-state` (message and Try again), `skeleton-rows`. **Restyled in place:** `button`, `chip`, `status-pill`, `segmented`, `category-toggle`, `avatar`, `logo` (flat, no outline), `room-code`, `user-menu`, `confetti`, `dialog`, `otp`, `language-switcher`.
+
+**Rules for a screen:** light theme only; logical utilities only (`ms-`, `pe-`, `text-start`, ...); grid tracks are `minmax(0, 1fr)`; `overflow-x: clip` on `html` and `body`; navy text on coral, sun and teal, never white; no emoji icons; no invented numbers; every data region has loading, empty, error (with Try again) and full states.
+
+**Screens in this look:** the landing page, the auth pages (a flat navy panel beside a paper form; a slim navy header under 1024px), the dashboard at `/me`, `/me/games`, settings, the error and maintenance pages, the demo page, the mail theme. The Filament admin keeps its own layout (coral primary, IBM Plex Sans Arabic).
+
+**The game screens still use the sticker until Phase 16B** (below). Do not use the sticker on a new screen outside the game.
+
+### The sticker (the live game screens only, until Phase 16B)
+
+The old brand look is a thick navy outline (3px) with a hard offset shadow and no blur: `sticker-sm` 3px, `sticker` 4px, `sticker-lg` 6px. The utilities are kept in `lamma-theme.css`, marked **deprecated**.
+
+- **Used on:** answer tiles, the host lobby, create room, the join page, the phone lobby, game and results screens.
+- **On navy surfaces:** the shadow colour is `navy-900` (the "Host a game" sun CTA on a navy band gets a **coral** shadow).
 - **Press state:** `sticker-press` moves the element 2px right and down and shrinks the shadow to 1px, over 120ms.
-- **Don't use it on:** plain cards, inputs or chips. Those use a 2px `line` border, no shadow.
-- **Playful tilt:** some sticker elements are rotated −4° to +4° (room-code letters, the "+N" chip, the locked answer card, the rank tile). Keep the tilt. It's static, so it doesn't need to change under reduced motion.
+- **Playful tilt:** some sticker elements are rotated -4 to +4 degrees (room-code letters, the "+N" chip, the locked answer card, the rank tile). It is static.
 
 ---
 
 ## 3. Blade components to build (`resources/views/components/lamma/`)
+
+> **Phase 16A:** button, chip, status pill, segmented, category toggle, avatar, logo, room code, user menu and confetti were restyled in place (card stock, section 2); the rows below keep the game-screen details (sticker shadows, 3px borders) that Phase 16B replaces. The new components (card, section, field, table, empty state, error state, skeleton rows) are in section 2.
 
 | Component | Props | Notes |
 | --- | --- | --- |
@@ -220,7 +249,7 @@ Respect `prefers-reduced-motion`: replace movement with simple fades and don't p
   - "Double points" after the question and the answer on the last question, when it counts double
   - Lobby joins and leaves on the host
 - Announce the timer only at 10 s and 5 s, not every second.
-- Focus order follows reading order. Show a visible focus ring as a 3px `sun` outline with a 2px offset (`focus-visible` only).
+- Focus order follows reading order. Show a visible focus ring as a 3px **navy** outline with a 3px offset (`focus-visible` only; Phase 16A. It is sun on a navy surface: sun on cream was only about 1.5:1).
 - Every text colour combination above passes WCAG AA. Don't put white text on coral, sun or teal.
 
 ## 9. Decisions baked into these designs (confirm or change)

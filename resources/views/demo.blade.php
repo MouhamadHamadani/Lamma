@@ -8,6 +8,7 @@
     ];
 @endphp
 <x-layouts::lamma :title="__('Try a demo')" :share="true" :share-description="__('No account needed. Open this on a laptop or TV, then scan the code with your phone.')">
+    <div class="paper min-h-dvh">
     <div class="mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col px-5 pb-10 lg:px-10">
         <header class="flex h-[72px] shrink-0 items-center justify-between lg:h-22">
             <a href="{{ route('home') }}"><x-lamma.logo /></a>
@@ -18,12 +19,12 @@
             <x-lamma.confetti :count="4" class="hidden lg:block" />
 
             <section class="relative flex flex-col gap-5 lg:w-1/2">
-                <span class="text-xs font-bold uppercase tracking-[1.5px] text-coral-700 lg:text-sm">{{ __('Try a demo') }}</span>
-                <h1 class="font-display text-[42px] font-extrabold leading-[1.04] tracking-[-1px] lg:text-[60px] lg:tracking-[-1.5px]">{{ __('Feel the game in two minutes.') }}</h1>
+                <span class="text-[15px] font-semibold text-coral-700">{{ __('Try a demo') }}</span>
+                <h1 class="font-display text-[42px] font-extrabold leading-[1.04] lg:text-[60px]">{{ __('Feel the game in two minutes.') }}</h1>
                 <p class="max-w-[520px] text-[17px] leading-relaxed text-ink-muted lg:text-xl" data-test="demo-intro">{{ __('No account needed. Open this on a laptop or TV, then scan the code with your phone.') }}</p>
 
                 {{-- Under 768px: the demo is a big-screen game. --}}
-                <p class="flex items-start gap-3 rounded-input border-2 border-line bg-tint-sun px-4 py-3 text-[15px] font-semibold leading-relaxed md:hidden" data-test="small-screen-note">
+                <p class="flex items-start gap-3 rounded-input border-2 border-rule-soft bg-tint-sun px-4 py-3 text-[15px] leading-relaxed md:hidden" data-test="small-screen-note">
                     <x-lamma.icon name="monitor" :size="22" class="mt-0.5 shrink-0" />
                     {{ __("You're on a small screen. The demo works best on a laptop or TV: open this page there, then scan the code with your phone.") }}
                 </p>
@@ -31,7 +32,7 @@
                 <form method="post" action="{{ route('demo.start') }}" class="flex flex-col gap-3">
                     @csrf
                     <div>
-                        <x-lamma.button type="submit" size="lg" icon="play" class="w-full sm:w-auto" data-test="start-demo">{{ __('Start a demo game') }}</x-lamma.button>
+                        <x-lamma.button type="submit" icon="play" class="w-full sm:w-auto" data-test="start-demo">{{ __('Start a demo game') }}</x-lamma.button>
                     </div>
                     @error('demo')
                         <x-lamma.error data-test="demo-error">{{ $message }}</x-lamma.error>
@@ -48,10 +49,10 @@
 
             <ol class="relative flex flex-col gap-3.5 lg:w-1/2" aria-label="{{ __('How the demo works') }}">
                 @foreach ($steps as $n => [$bg, $icon, $title, $text])
-                    <li class="flex items-center gap-4 rounded-[24px] border border-line bg-white p-5 lg:p-6">
+                    <li class="card-surface flex items-center gap-4 p-5 lg:p-6">
                         <span class="{{ $bg }} flex size-12 shrink-0 items-center justify-center rounded-[16px] font-display text-2xl font-extrabold lg:size-14" dir="ltr">{{ $n + 1 }}</span>
                         <div class="flex min-w-0 grow flex-col gap-1">
-                            <h2 class="font-display text-xl font-bold leading-tight lg:text-2xl">{{ $title }}</h2>
+                            <h2 class="font-display text-xl font-extrabold leading-tight lg:text-2xl">{{ $title }}</h2>
                             <p class="text-[15px] leading-relaxed text-ink-muted">{{ $text }}</p>
                         </div>
                         <x-lamma.icon :name="$icon" :size="30" class="hidden shrink-0 text-ink-muted sm:block" />
@@ -59,6 +60,7 @@
                 @endforeach
             </ol>
         </main>
+    </div>
     </div>
 
     <x-lamma.consent-banner floating />

@@ -275,8 +275,8 @@ describe('deleting the account', function () {
         expect(RoomPlayer::find($mine->id))->user_id->toBeNull()->score->toBe(500)->nickname->toBe('Me'.$user->id);
         expect(RoomPlayer::find($rival->id))->user_id->toBe($other->id)->score->toBe(100);
         expect(Room::find($room->id)->isCompleted())->toBeTrue();
-        // The other player still sees the game in their history.
-        $this->actingAs($other)->get(route('me.games'))->assertOk()->assertSee('data-rank', false);
+        // The other player still sees the game in their history (the Played tab: /me/games opens on Hosted since Phase 16A).
+        $this->actingAs($other)->get(route('me.games', ['tab' => 'played']))->assertOk()->assertSee('data-rank', false);
     });
 
     it('closes the lobby or game the user is hosting, through RoomManager, so phones are told', function () {
@@ -343,23 +343,23 @@ describe('the user menu', function () {
 });
 
 describe('logging in and registering', function () {
-    it('lands on My games, or on the page the visitor was after', function () {
+    it('lands on the dashboard (/me), or on the page the visitor was after', function () {
         $user = User::factory()->create();
 
-        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('me.games', absolute: false));
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('me.home', absolute: false));
         $this->post(route('logout'));
 
         $this->get(route('rooms.create'))->assertRedirect(route('login'));
         $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('rooms.create'));
     });
 
-    it('sends a new account to My games', function () {
+    it('sends a new account to the dashboard', function () {
         $this->post(route('register.store'), ['name' => 'Sara', 'email' => 'sara@example.com', 'password' => 'a-Long-Passw0rd!', 'password_confirmation' => 'a-Long-Passw0rd!'])
-            ->assertRedirect(route('me.games', absolute: false));
+            ->assertRedirect(route('me.home', absolute: false));
     });
 
-    it('has no dashboard to fall back to', function () {
-        expect(config('fortify.home'))->toBe('/me/games');
+    it('sends login to the dashboard (Phase 16A: Fortify home is /me, /me/games is the full list)', function () {
+        expect(config('fortify.home'))->toBe('/me')->and(route('me.home', absolute: false))->toBe('/me');
     });
 });
 

@@ -257,7 +257,7 @@ Follow [deployment.md](deployment.md) section 15 with real phones on **mobile da
 | ☐ | `/_components` is a 404. `/admin` asks for the admin login; the test accounts (`test@example.com`) do not exist. | ProductionTest, DoctorTest |
 | ☐ | A push to `main` with green tests deploys by itself (Actions: `tests`, then `deploy`); the site shows the 503 page for a short moment, then the new version. | DeployKitTest (the workflow and the script) |
 | ☐ | The nightly backup file exists (`ls /var/backups/lamma`) and a restore into an empty database works. | |
-| ☐ | The placeholder logo, icons and sounds are replaced by the official files (the doctor stops warning). | DoctorTest |
+| ☐ | The official logos, icons, favicons and link picture are in place (they are: the doctor no longer lists them); the four sounds are the only placeholders left. Replace them and the doctor row passes. | DoctorTest, ProductionTest |
 | ☐ | `lamma:doctor` has a **PASS** on *Player photos* (GD with WebP and JPEG, fileinfo, a writable `storage/app/public/player-photos`), and section 18 below works on the live domain. | DoctorTest |
 
 ## 18. Player selfies (real phones, over https)
@@ -407,10 +407,10 @@ The same laptop and phone(s). Do the share card on a **real phone** (the Web Sha
 | ☐ | **Nickname filter.** On the join page try a rude word in English, in Arabic and in Arabizi, then with spaces, dots, stretched letters and digits (`f u c k`, `fuuuck`, `sh1t`, `ع ر ص`). Each says **Please choose another nickname.** in the same place as "taken", never naming a word. Innocent names (Cassandra, Essex, Nicole, كساب, نيكول) join. Also try renaming in the lobby. Ask a native Arabic reader to try the words they would worry about. | NicknameFilterTest |
 | ☐ | **Share result (phone).** At the end of a game tap **Share result** on a real phone: the share sheet offers the PNG (WhatsApp, Messages, Save to Photos). The picture is 1080x1350, the winner, the top three and your own place, the site address, and no photo or room code. Do it once in Arabic (right to left, shaped letters) and once in English. | ShareCardTest (draws it in Chromium) |
 | ☐ | **Share result (laptop).** On the podium the same button downloads `lamma-result.png` where the browser cannot share files. Closing the share sheet changes nothing. With the system's reduce-motion setting on, the status line appears without a fade. | Browser ShareCardTest |
-| ☐ | **Link preview.** Paste the live address of the landing page and of `/join` into WhatsApp (or Telegram, or the Facebook sharing debugger) in both languages: title, a one-line description and the picture. A `/join?code=...` link shows no code. (The picture is a placeholder until you replace `public/brand/og-image.png`.) | ShareMetaTest |
+| ☐ | **Link preview.** Paste the live address of the landing page and of `/join` into WhatsApp (or Telegram, or the Facebook sharing debugger) in both languages: title, a one-line description and the picture. A `/join?code=...` link shows no code. (The picture is the official `public/brand/og-image.png`; chat apps cache it for days.) | ShareMetaTest |
 | ☐ | **Funnel.** `/admin` dashboard: **Funnel · last 30 days** has rooms created, games started, games finished, rematch rate, average players and the demo figure; after a real game they went up by one, after a demo only the demo figure did. | FunnelWidgetTest |
 | ☐ | **Analytics events.** With analytics on (production, a real ID): nothing is sent before **Accept**; after it, in GA4 DebugView, `join_page_viewed`, `demo_started`, `demo_finished`, `share_clicked`, `rematch_clicked`, `host_signup` and `game_finished` (with `player_bucket` and `mode`) appear with no name, code or account. | AnalyticsTest, Browser AnalyticsTest |
-| ☐ | **Deploy.** `php artisan migrate` (one migration), restart the queue workers and Reverb (`deploy.sh` does). `lamma:doctor` now also lists `brand/og-image.png` among the placeholders. | DoctorTest |
+| ☐ | **Deploy.** `php artisan migrate` (one migration), restart the queue workers and Reverb (`deploy.sh` does). `lamma:doctor` lists only the four sounds among the placeholders now (the official brand files, `og-image.png` included, are in place). | DoctorTest |
 
 ## 24. The follow-ups: host screen and join tab in one browser, "Next: double points", number time, 8-second reveal, a demo without the worker (Phase 14.1)
 
@@ -444,6 +444,29 @@ Run the content seeder first (`php artisan db:seed --class=ContentSeeder`, or `m
 | ☐ | **Landing page.** The six example categories are top-level ones (General Knowledge, Science, Geography, History, Sports, Food & Drink), not Football or Lebanon & Levant. | LandingTest |
 | ☐ | **Not repeating.** Play two 10-question games in a row with the same players on Football (Mixed): the second game has no question from the first. | QuestionPickerTest |
 
+## 26. The Hum look outside the game (Phase 16A)
+
+One laptop (1440 px wide) and one phone, or a browser window dragged to about 390 px. Every step in **Arabic and in English**: switch with the language button in the header. Log in as a host who has hosted at least one game; for the empty states use a brand-new account. The live game screens are not part of this phase.
+
+| ☐ | Step and what to expect | Auto |
+| --- | --- | --- |
+| ☐ | **Landing page, laptop.** Paper background with a faint texture, a torn edge under the hero and above the navy closing block, coral and teal answer tiles you can press, the join box with a six-character code field. Nothing scrolls sideways; resize the window from 1920 down to 320 px and the page just reflows. | LandingHumTest, HumPagesTest (browser) |
+| ☐ | **Landing page, phone.** The bar shows the small logo, the language button and a menu button (and the account button when logged in); the menu opens, lists the sections and closes with Escape. Type a code into the join box and press the button: you land on the join page with the code filled in. **Host a game** and **Try a demo** both work. | LandingHumTest |
+| ☐ | **Language button.** It shows the **other** language, flips the whole page (right to left in Arabic) and keeps you on the page you were on, query string included (try it on **My games > Played**). | HumPagesTest (browser) |
+| ☐ | **Log in.** Flat navy panel with the logo and one line on the left (a slim navy header on a phone), the form on paper on the right. Wrong password shows a message under the field in coral, nothing jumps. Log in: you land on the **dashboard** (`/me`), not on a games list. **Sign up** and **Log in** switch with the control at the top of the form. | AuthScreensTest, HumPagesTest (browser) |
+| ☐ | **Forgot and reset password.** Ask for a link: the page says it was sent (whether or not the address has an account). Open the email: cream page, white card, coral button with navy text, in the language of the account. The button works and the new password logs you in. | ResetPasswordEmailTest |
+| ☐ | **Dashboard with an open room.** The greeting uses your name. The **Your open room** card shows the state (**In the lobby** or **Playing**), the join address and code and how many players are ready, with **Resume host screen** and **Close room**; **Close room** asks first (**Keep it open** or Escape puts everything back, the focus returns to the button that asked). | DashboardTest, HumPagesTest (browser) |
+| ☐ | **Dashboard without an open room.** The open-room card says **No open room**; the **Start a new game** card (categories, number of questions, time per question, difficulty, big-screen language) and the join box are there. **Create room** makes a room with the same rules the full form would give those choices and takes you to its lobby; **More options** opens the full form. With a room already open, the card says to close it first and does not create a second one. | DashboardTest |
+| ☐ | **Games hosted table and Host again.** **Games you hosted** lists your last games (date, room code, categories, players, winner). **Host again** on a row creates a new room with the same setup and opens its lobby. With a room already open the buttons are off and the table says to close it first. A new account sees **No games hosted yet** with **Start a new game**, not a blank table. | DashboardTest |
+| ☐ | **Loading and error states.** Throttle the network (or stop the database for a moment): each card shows a skeleton while it loads and, if it fails, a message with **Try again** that works once the problem is gone. | DashboardTest |
+| ☐ | **Past games tabs.** **My games** has two tabs: **Hosted** (10 per page) and **Played**. The tab is in the address (`?tab=played`), a reload keeps it, the browser's back button goes back to the other tab, and the page links keep the tab. An unknown tab falls back to Hosted. | MyGamesTest, AccountAreaTest |
+| ☐ | **Settings.** Profile, security and the delete-account dialog use the new fields, buttons and dialog; the column is about 640 px wide on a laptop. Save the profile, change the password, open and close the delete dialog: same behaviour as before, errors in coral under the field. | AccountAreaTest, HumComponentsTest |
+| ☐ | **A page that does not exist** (`/nope`). Paper page, the logo, a large rounded **404** tile, one line, a **Back to home** button and the language switch. Switch language: the message flips. Stop the database and open it again: it still renders. | ErrorPagesTest |
+| ☐ | **Keyboard only.** On the dashboard press Tab from the top: logo, the three tabs, the language button, the account menu, then the page. Every stop shows a **navy ring** around it (3 px, offset); Enter on a button does what a click does; Escape closes the account menu and the confirm. | HumPagesTest (browser) |
+| ☐ | **Touch.** On a real phone every control is easy to hit (they are at least 44 px with the hit area), the buttons press down on tap and come back, and nothing is hidden behind the keyboard when a field has the focus. | *phone* |
+| ☐ | **Reduced motion.** Turn on "reduce motion" in the system settings: buttons no longer lift or press, nothing slides. | HumComponentsTest |
+| ☐ | **Admin.** Open `/admin`: the primary colour is coral, the font is IBM Plex Sans Arabic, the logo mark is the new one. (The wordmark is still the old drawing until a new kit file is chosen; see the Phase 16A report.) | – |
+
 ## Sign-off
 
 | Area | Result | Notes |
@@ -473,5 +496,6 @@ Run the content seeder first (`php artisan db:seed --class=ContentSeeder`, or `m
 | 23 Demo, landing, nicknames, share card | | |
 | 24 Follow-ups (Phase 14.1) | | |
 | 25 Question bank and Lebanon & Levant (Phase 15) | | |
+| 26 The Hum look outside the game (Phase 16A) | | |
 
 Tester: ______________  Date: ______________  Build / commit: ______________

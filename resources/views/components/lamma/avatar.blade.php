@@ -1,4 +1,4 @@
-{{-- First letter of the name in a navy-ringed circle, or the player's selfie. color: player index (cycles the palette) or a literal bg-* class.
+{{-- First letter of the name in a navy-ringed circle (a 2px ring), or the player's selfie. color: player index (cycles the palette) or a literal bg-* class.
      checked: teal "answered" badge. photo: the selfie's URL (App\Game\PlayerPhoto): a round image inside the same ring, alt = the name. The letter stays
      underneath, so a photo that is missing or fails to load (onerror removes the image) simply shows the initial. lazy: loading="lazy", except where the
      avatar is the first thing on screen (the lobby). --}}
@@ -9,7 +9,7 @@
 @endphp
 <span {{ $attributes->class('relative inline-flex shrink-0') }}>
     <span
-        class="{{ $bg }} relative flex items-center justify-center overflow-hidden rounded-full border-3 border-navy font-display font-extrabold text-navy"
+        class="{{ $bg }} relative flex items-center justify-center overflow-hidden rounded-full border-2 border-navy font-display font-extrabold text-navy"
         style="width: {{ $size }}px; height: {{ $size }}px; font-size: {{ round($size * .42) }}px"
     >
         <span aria-hidden="true">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span>

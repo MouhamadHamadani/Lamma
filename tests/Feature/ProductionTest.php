@@ -233,10 +233,25 @@ describe('the scheduler heartbeat', function () {
 
 describe('the placeholder files', function () {
     it('are recorded with the hash of what ships today, so the doctor can warn', function () {
-        // Every shipped file IS the placeholder today: all 15 are reported, none missing.
-        expect(BrandFiles::stillPlaceholders())->toBe(array_keys(config('lamma.placeholders')))->toHaveCount(15);
+        // The official brand files are in place, so only the four sounds are still placeholders: all four are reported, none missing.
+        expect(BrandFiles::stillPlaceholders())->toBe(array_keys(config('lamma.placeholders')))->toHaveCount(4)
+            ->and(array_keys(config('lamma.placeholders')))->toBe(['sounds/podium.wav', 'sounds/question-start.wav', 'sounds/reveal.wav', 'sounds/tick.wav']);
         foreach (config('lamma.placeholders') as $path => $hash) {
             expect(BrandFiles::hash($path))->toBe($hash, $path);
+        }
+    });
+
+    it('no longer count the logos, icons, favicons and the link picture: those are the official files', function () {
+        $official = [
+            'apple-touch-icon.png', 'favicon.ico', 'favicon.svg',
+            'brand/lamma-app-icon.png', 'brand/lamma-app-icon.svg', 'brand/lamma-icon.svg', 'brand/og-image.png',
+            'brand/lamma-logo-horizontal.svg', 'brand/lamma-logo-horizontal-dark.svg', 'brand/lamma-logo-stacked.svg', 'brand/lamma-logo-stacked-dark.svg',
+        ];
+
+        foreach ($official as $path) {
+            expect(public_path($path))->toBeFile()
+                ->and(config('lamma.placeholders'))->not->toHaveKey($path)
+                ->and(BrandFiles::stillPlaceholders())->not->toContain($path);
         }
     });
 
@@ -254,18 +269,14 @@ describe('the placeholder files', function () {
 
     it('stop being placeholders when the file changes, and a missing file is reported as missing', function () {
         $dir = sys_get_temp_dir().'/lamma-brand-'.uniqid();
-        File::copyDirectory(public_path('brand'), $dir.'/brand');
         File::copyDirectory(public_path('sounds'), $dir.'/sounds');
-        copy(public_path('favicon.svg'), $dir.'/favicon.svg');
-        copy(public_path('favicon.ico'), $dir.'/favicon.ico');
-        copy(public_path('apple-touch-icon.png'), $dir.'/apple-touch-icon.png');
         app()->usePublicPath($dir);
 
-        expect(BrandFiles::stillPlaceholders())->toHaveCount(15)->toContain('brand/lamma-icon.svg');
-        file_put_contents($dir.'/brand/lamma-icon.svg', '<svg>the official mark</svg>');
+        expect(BrandFiles::stillPlaceholders())->toHaveCount(4)->toContain('sounds/reveal.wav')->toContain('sounds/tick.wav');
+        file_put_contents($dir.'/sounds/reveal.wav', 'the official reveal sound');
         unlink($dir.'/sounds/tick.wav');
 
-        expect(BrandFiles::stillPlaceholders())->not->toContain('brand/lamma-icon.svg')->toContain('sounds/tick.wav (missing)')->toContain('favicon.ico');
+        expect(BrandFiles::stillPlaceholders())->not->toContain('sounds/reveal.wav')->toContain('sounds/tick.wav (missing)')->toContain('sounds/podium.wav')->toHaveCount(3);
         File::deleteDirectory($dir);
     });
 });

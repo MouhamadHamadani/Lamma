@@ -26,6 +26,19 @@ dataset('locales', [
 
 beforeEach(fn () => Queue::fake());
 
+/** Poll the page until the expression is truthy. */
+function subcategoriesWait($page, string $expression, int $seconds = 10): void
+{
+    for ($i = 0; $i < $seconds * 4; $i++) {
+        if ($page->script("() => Boolean({$expression})") === true) {
+            return;
+        }
+        $page->wait(0.25);
+    }
+
+    throw new RuntimeException("Timed out after {$seconds}s waiting for: {$expression}");
+}
+
 it('opens the subcategories of Sports and picks one, in both languages, without errors, accessibility problems or (on the 1280x720 and 1920x1080 host screens) scrolling', function (int $width, int $height, bool $host, string $locale, string $dir) {
     (new ContentSeeder)->run();
     $sports = Category::where('slug', 'sports')->firstOrFail();
@@ -38,9 +51,11 @@ it('opens the subcategories of Sports and picks one, in both languages, without 
         ->assertScript("document.querySelector('[aria-controls=\"subcategories-{$sports->id}\"]').getAttribute('aria-expanded') === 'true'")
         ->assertScript("document.querySelectorAll('[data-test=subcategories] [aria-pressed]').length === 7")
         ->assertScript("[...document.querySelectorAll('[data-test=subcategories] button')].every((chip) => chip.offsetHeight >= 44)")
-        ->click('[data-test=subcategory-football]')->wait(1)
-        ->assertScript("document.querySelector('[data-test=subcategory-football]').getAttribute('aria-pressed') === 'true'")
-        ->assertScript("document.querySelector('[data-test=category-sports]').getAttribute('aria-pressed') === 'mixed'")
+        ->click('[data-test=subcategory-football]');
+
+    // The chip is a Livewire round trip: wait for it instead of a fixed second (a failing assertion hangs Playwright on Windows, and a busy machine takes longer than that).
+    subcategoriesWait($page, "document.querySelector('[data-test=subcategory-football]').getAttribute('aria-pressed') === 'true'");
+    $page->assertScript("document.querySelector('[data-test=category-sports]').getAttribute('aria-pressed') === 'mixed'")
         ->assertNoSmoke();
 
     $page->assertScript('document.documentElement.scrollWidth <= window.innerWidth + 1');

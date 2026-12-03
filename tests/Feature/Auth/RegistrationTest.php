@@ -34,7 +34,7 @@ class RegistrationTest extends TestCase
         ]);
 
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('me.games', absolute: false));
+            ->assertRedirect(route('me.home', absolute: false));
 
         $this->assertAuthenticated();
     }

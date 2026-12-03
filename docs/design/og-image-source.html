@@ -1,12 +1,14 @@
 <!doctype html>
 <!--
-  The source of public/brand/og-image.png (1200x630): the picture a link to Lamma shows in WhatsApp, X, Facebook and Telegram (og:image / twitter:image,
-  see resources/views/partials/head.blade.php). It is a PLACEHOLDER built from our own placeholder logo, the brand colours and Baloo Bhaijaan 2, because no official brand sheet
-  has been supplied. When the official sheet or logo kit arrives, replace public/brand/og-image.png with a 1200x630 PNG under the same name (and delete its line from `placeholders`
-  in config/lamma.php so `php artisan lamma:doctor` stops warning).
+  NOT the source of public/brand/og-image.png any more. That picture (1200x630: what a link to Lamma shows in WhatsApp, X, Facebook and Telegram, og:image / twitter:image,
+  see resources/views/partials/head.blade.php) is now the OFFICIAL one from the brand kit, and nothing ships from this file. It began as the placeholder that the official picture
+  replaced; the logos, icons and favicons around it are official too (so none of them is in `placeholders` in config/lamma.php, and `lamma:doctor` no longer mentions them).
 
-  To regenerate it from this file: serve the site (the page loads /build/assets and /brand from it), copy this file to public/_og.html, open http://localhost:<port>/_og.html in a
-  1200x630 viewport and screenshot it, then delete public/_og.html. The colours are the tokens of resources/css/lamma-theme.css, written out because this is an image, not a screen.
+  What it is still good for: a quick, on-brand 1200x630 picture made from the official stacked logo, the brand colours and Baloo Bhaijaan 2, for a temporary use (a campaign,
+  a new tagline). To render it: serve the site (the page loads /build/assets and /brand from it), copy this file to public/_og.html, open http://localhost:<port>/_og.html in a
+  1200x630 viewport and screenshot it, then delete public/_og.html. If the font stylesheet below 404s, use the current name from public/build/manifest.json (it changes when the
+  fonts change). The colours are the tokens of resources/css/lamma-theme.css, written out because this is an image, not a screen. Do NOT save the result over
+  public/brand/og-image.png.
 -->
 <html lang="en">
 <head>
