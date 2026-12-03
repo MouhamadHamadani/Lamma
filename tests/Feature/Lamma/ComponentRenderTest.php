@@ -30,7 +30,7 @@ describe('logo', function () {
             ->toContain('width="'.$mark.'"')
             ->toContain($locale === 'ar' ? 'لمّة' : 'Lamma')
             ->toContain('wordmark')
-            ->toContain($locale === 'ar' ? 'text-coral' : 'text-cream');
+            ->toContain($locale === 'ar' ? 'text-coral-700' : 'text-navy');
     })->with([['sm', 34], ['md', 48], ['lg', 64]])->with('locales');
 
     it('is a plain cream wordmark with no outline on navy', function (string $locale) {
@@ -50,7 +50,7 @@ describe('button', function () {
             $html = lamma('<x-lamma.button :variant="$variant" :size="$size">Go</x-lamma.button>', compact('variant', 'size'));
 
             expect($html)->toContain('<button')->toContain('type="button"')->toContain($classes);
-            if ($variant !== 'ghost') {
+            if (! in_array($variant, ['ghost', 'link'], true)) {
                 expect($html)->toContain($height);
             }
         }
@@ -58,19 +58,27 @@ describe('button', function () {
         'primary' => ['primary', 'bg-coral'],
         'teal' => ['teal', 'bg-teal text-navy'],
         'dark' => ['dark', 'bg-navy text-cream'],
-        'outline' => ['outline', 'border-navy'],
-        'ghost' => ['ghost', 'min-h-11'],
+        'quiet' => ['quiet', 'bg-transparent'],
+        'outline (the old name of quiet)' => ['outline', 'bg-transparent'],
+        'danger' => ['danger', 'text-coral-700'],
+        'link' => ['link', 'underline'],
+        'ghost (the old name of link)' => ['ghost', 'min-h-11'],
         'sun' => ['sun', 'bg-sun'],
     ]);
 
-    it('puts primary buttons on the sticker shadow and presses them down', function () {
-        expect(lamma('<x-lamma.button>Go</x-lamma.button>'))->toContain('sticker-press')->toContain('shadow-sticker');
-        expect(lamma('<x-lamma.button on-dark>Go</x-lamma.button>'))->toContain('shadow-sticker-dark');
-        expect(lamma('<x-lamma.button variant="dark">Go</x-lamma.button>'))->toContain('shadow-sticker-coral-sm');
+    it('puts every control on card stock: a ring and a hard edge, never the sticker', function () {
+        expect(lamma('<x-lamma.button>Go</x-lamma.button>'))->toContain('card-stock')->toContain('[--edge-color:var(--color-coral-700)]')->not->toContain('sticker');
+        expect(lamma('<x-lamma.button variant="dark">Go</x-lamma.button>'))->toContain('[--edge-color:var(--color-navy-900)]');
+        expect(lamma('<x-lamma.button variant="sun">Go</x-lamma.button>'))->toContain('[--edge-color:var(--color-sun-deep)]');
+        expect(lamma('<x-lamma.button variant="teal">Go</x-lamma.button>'))->toContain('[--edge-color:var(--color-teal-deep)]');
     });
 
-    it('uses a cream border for the outline variant on navy', function () {
-        expect(lamma('<x-lamma.button variant="outline" on-dark>Go</x-lamma.button>'))->toContain('border-cream')->toContain('text-cream');
+    it('has a 40px size for app screens whose hit area is 44px', function () {
+        expect(lamma('<x-lamma.button size="sm">Go</x-lamma.button>'))->toContain('min-h-10')->toContain('after:-inset-0.5');
+    });
+
+    it('uses a cream ring for the quiet variant on navy', function () {
+        expect(lamma('<x-lamma.button variant="quiet" on-dark>Go</x-lamma.button>'))->toContain('[--ring-color:var(--color-cream)]')->toContain('text-cream');
     });
 
     it('renders as a link with an href and as a submit button with a type', function () {
@@ -78,12 +86,14 @@ describe('button', function () {
         expect(lamma('<x-lamma.button type="submit">Save</x-lamma.button>'))->toContain('type="submit"');
     });
 
-    it('shows an icon, or a lock when disabled', function () {
+    it('shows an icon, and a disabled button is the native attribute (the card-stock CSS dims it to 55% and drops the edge)', function () {
         expect(lamma('<x-lamma.button icon="play">Go</x-lamma.button>'))->toContain('<svg');
 
-        expect(lamma('<x-lamma.button disabled icon="play">Go</x-lamma.button>'))
-            ->toContain('disabled')->toContain('border-dashed')->toContain('border-line-strong')->toContain('text-ink-subtle')
-            ->toContain('M8 11V7a4 4 0 0 1 8 0v4')->not->toContain('sticker-press');
+        $disabled = lamma('<x-lamma.button disabled icon="play">Go</x-lamma.button>');
+        expect($disabled)->toContain('<button')->toContain('disabled')->toContain('card-stock')->not->toContain('M8 11V7a4 4 0 0 1 8 0v4');
+
+        // a disabled link is not a link: it cannot be followed
+        expect(lamma('<x-lamma.button href="/x" disabled>Go</x-lamma.button>'))->toContain('<button')->not->toContain('href="/x"');
     });
 });
 
@@ -181,8 +191,8 @@ describe('room code', function () {
         $html = lamma('<x-lamma.room-code code="k7mp" />', [], $locale);
 
         expect($html)->toContain('dir="ltr"')->toContain('aria-label="K 7 M P"')
-            ->toContain('bg-coral')->toContain('bg-teal')->toContain('bg-sun')->toContain('bg-white')
-            ->toContain('shadow-sticker-lg')->toContain('-rotate-3')->toContain('rotate-3')
+            ->toContain('bg-coral')->toContain('bg-teal')->toContain('bg-sun')->toContain('bg-card')
+            ->toContain('0_.06em_0_0_var(--e)')->not->toContain('sticker')->toContain('-rotate-3')->toContain('rotate-3')
             ->and(substr_count($html, 'aria-hidden="true"'))->toBe(4);
     })->with('locales');
 
@@ -197,7 +207,7 @@ describe('avatar', function () {
     it('shows the first letter in a ringed circle at any size', function (string $name, string $letter) {
         foreach ([36, 48, 120] as $size) {
             expect(lamma('<x-lamma.avatar :name="$name" :size="$size" />', compact('name', 'size')))
-                ->toContain('>'.$letter.'<')->toContain('border-3 border-navy')->toContain("width: {$size}px");
+                ->toContain('>'.$letter.'<')->toContain('border-2 border-navy')->toContain("width: {$size}px");
         }
     })->with([['Sara', 'S'], ['ali', 'A'], ['علي', 'ع']]);
 
@@ -215,7 +225,7 @@ describe('avatar', function () {
         $html = lamma('<x-lamma.avatar name="Sara" :size="72" photo="/storage/player-photos/rooms/1/a.webp" />');
 
         expect($html)->toContain('<img')->toContain('src="/storage/player-photos/rooms/1/a.webp"')->toContain('alt="Sara"')->toContain('loading="lazy"')
-            ->toContain('object-cover')->toContain('rounded-full')->toContain('border-3 border-navy')->toContain('width: 72px')
+            ->toContain('object-cover')->toContain('rounded-full')->toContain('border-2 border-navy')->toContain('width: 72px')
             ->toContain('onerror="this.remove()"')->toContain('>S<');
     });
 
@@ -246,8 +256,8 @@ describe('status pill and player row', function () {
         $ready = lamma('<x-lamma.status-pill ready />', [], $locale);
         $waiting = lamma('<x-lamma.status-pill />', [], $locale);
 
-        expect($ready)->toContain(__('Ready'))->toContain('bg-tint-teal')->toContain('border-teal')->toContain('<svg');
-        expect($waiting)->toContain(__('Not ready'))->toContain('border-dashed')->toContain('border-line-strong')->toContain('text-ink-subtle')->not->toContain('<svg');
+        expect($ready)->toContain(__('Ready'))->toContain('bg-tint-teal')->toContain('var(--color-teal)')->toContain('<svg');
+        expect($waiting)->toContain(__('Not ready'))->toContain('border-dashed')->toContain('border-ink-muted')->toContain('text-ink-muted')->not->toContain('<svg');
     })->with('locales');
 
     it('renders host and phone rows with a language badge and a status pill', function (string $size, string $locale) {
@@ -281,7 +291,7 @@ describe('segmented', function () {
         $html = lamma('<x-lamma.segmented label="Language" :options="$options" selected="both" />', compact('options'), $locale);
 
         expect($html)->toContain('aria-label="Language"')->toContain('lang="ar"')->toContain('العربية')
-            ->toContain('x-bind:aria-pressed')->toContain('bg-navy font-bold text-cream')->toContain('h-12');
+            ->toContain('x-bind:aria-pressed')->toContain('bg-navy font-semibold text-cream')->toContain('h-10')->toContain('bg-paper-2');
     })->with('locales');
 });
 
@@ -292,12 +302,12 @@ describe('category toggle', function () {
 
         expect($html)->toContain($category['name'])->toContain('aria-pressed="'.($selected ? 'true' : 'false').'"')
             ->toContain('M9 3h6M10 3v6') // flask icon
-            ->toContain('h-18');
+            ->toContain('min-h-12')->toContain('rounded-btn')->not->toContain('sticker');
 
         if ($selected) {
-            expect($html)->toContain('sticker-sm')->toContain('bg-navy text-cream')->toContain('M5 12.5l4.5 4.5L19 7.5');
+            expect($html)->toContain('bg-tint-teal border-navy')->toContain('bg-navy text-cream')->toContain('M5 12.5l4.5 4.5L19 7.5');
         } else {
-            expect($html)->toContain('border-2 border-line bg-white')->toContain('border-line-strong')->not->toContain('sticker-sm');
+            expect($html)->toContain('border-rule-soft bg-card')->toContain('border-ink-muted')->not->toContain('M5 12.5l4.5 4.5L19 7.5');
         }
     })->with([true, false])->with('locales');
 
@@ -312,7 +322,7 @@ describe('chip, confetti, icon, shape', function () {
             expect(lamma('<x-lamma.chip :tone="$tone" :size="$size">Hi</x-lamma.chip>', compact('tone', 'size')))
                 ->toContain($class)->toContain($height)->toContain('rounded-chip')->not->toContain('sticker');
         }
-    })->with([['white', 'border-2 border-line'], ['coral', 'bg-tint-coral'], ['sun', 'bg-tint-sun'], ['teal', 'bg-tint-teal'], ['navy', 'bg-tint-navy'], ['line', 'bg-line']]);
+    })->with([['white', 'border border-edge'], ['coral', 'bg-tint-coral'], ['sun', 'bg-tint-sun'], ['teal', 'bg-tint-teal'], ['navy', 'bg-tint-navy'], ['line', 'bg-paper-3']]);
 
     it('renders a chip icon', function () {
         expect(lamma('<x-lamma.chip icon="flask">Science</x-lamma.chip>'))->toContain('<svg');

@@ -3,6 +3,7 @@
 use App\Console\Commands\BackupLocalCommand;
 use App\Providers\AppServiceProvider;
 use Illuminate\Database\Console\Migrations\FreshCommand;
+use Illuminate\Database\Console\Migrations\RollbackCommand;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -13,10 +14,16 @@ use Symfony\Component\Process\Process as SymfonyProcess;
  * only reach SQLite in memory, destructive commands refuse on a development machine unless LAMMA_ALLOW_DESTRUCTIVE=true (and always in production), and a local dump is one command.
  */
 
-/** Is `migrate:fresh` (and so its four siblings) switched off right now? */
+/** Is `migrate:fresh` (and so refresh, reset and db:wipe) switched off right now? */
 function destructiveCommandsProhibited(): bool
 {
     return (new ReflectionProperty(FreshCommand::class, 'prohibitedFromRunning'))->getValue();
+}
+
+/** Is `migrate:rollback` switched off right now? (It never is: the owner's call, so a bad deploy can be backed out.) */
+function rollbackProhibited(): bool
+{
+    return (new ReflectionProperty(RollbackCommand::class, 'prohibitedFromRunning'))->getValue();
 }
 
 /** Apply the provider's rule as it would be at boot in this environment. */
@@ -77,6 +84,27 @@ describe('destructive commands', function () {
 
         $this->artisan('migrate:fresh')->expectsOutputToContain('prohibited')->assertFailed();
         $this->artisan('db:wipe')->expectsOutputToContain('prohibited')->assertFailed();
+        $this->artisan('migrate:refresh')->expectsOutputToContain('prohibited')->assertFailed();
+        $this->artisan('migrate:reset')->expectsOutputToContain('prohibited')->assertFailed();
+    });
+
+    it('never block migrate:rollback, anywhere: it is how a bad deploy is backed out', function (string $environment, bool $flag) {
+        bootDestructiveRule($environment, $flag);
+
+        expect(rollbackProhibited())->toBeFalse();
+        // The command itself runs (a dry run, so nothing is rolled back) and does not refuse.
+        $this->artisan('migrate:rollback', ['--pretend' => true, '--step' => 1, '--force' => true])->doesntExpectOutputToContain('prohibited')->assertSuccessful();
+    })->with([
+        'local, no flag' => ['local', false],
+        'local, flag on' => ['local', true],
+        'production, no flag' => ['production', false],
+        'testing' => ['testing', false],
+    ]);
+
+    it('says in the deployment guide how to roll back a migration, as a plain command', function () {
+        $guide = file_get_contents(base_path('docs/deployment.md'));
+
+        expect($guide)->toContain('php artisan migrate:rollback --step=1 --force')->not->toContain('APP_ENV=staging');
     });
 
     it('is off by default in the config and in both env examples', function () {

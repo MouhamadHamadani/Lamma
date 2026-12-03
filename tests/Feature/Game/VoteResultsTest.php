@@ -57,7 +57,7 @@ describe('what a Vote game was about', function () {
         expect($room->isCompleted())->toBeTrue()
             ->and($room->categoryIds())->toEqualCanonicalizing([$pool[0]->id, $winner]);
 
-        $page = Livewire::actingAs($user)->test(MyGames::class)->assertSee('Alpha Topic')->assertSee(Category::find($winner)->name);
+        $page = Livewire::actingAs($user)->test(MyGames::class, ['tab' => 'played'])->assertSee('Alpha Topic')->assertSee(Category::find($winner)->name);
         foreach ($notPlayed as $category) {
             $page->assertDontSee($category->name);
         }

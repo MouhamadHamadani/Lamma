@@ -26,7 +26,7 @@
             passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
         />
 
-        <x-lamma.button type="submit" size="lg" class="w-full" data-test="register-user-button">{{ __('Create account') }}</x-lamma.button>
+        <x-lamma.button type="submit" class="w-full" data-test="register-user-button">{{ __('Create account') }}</x-lamma.button>
     </form>
 
     <p class="text-center text-[15px] text-ink-muted">

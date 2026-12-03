@@ -288,22 +288,22 @@ bash deploy/deploy.sh --no-pull          # rebuild and restart what is checked o
 
 When the fix is on `main`: `git checkout main && bash deploy/deploy.sh`.
 If the bad deploy also ran a **database migration**, the newer tables are still there. Most migrations only add things and the old code ignores them. If one did
-not, restore the nightly backup (section 12) or roll the last migration back *before* checking out the old commit. Do this on a quiet moment.
-
-Since Phase 14.1 production refuses the destructive artisan commands (`migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback`, `db:wipe`), so a plain
-`php artisan migrate:rollback --step=1 --force` stops with "This command is prohibited from running in this environment" (`AppServiceProvider::configureDestructiveCommands`; there is no flag that
-lifts it in production, on purpose). When you really mean it, say so for that one command, with the environment named on the command line and never in `.env`:
+not, restore the nightly backup (section 12) or roll the last migration back *before* checking out the old commit. Do this on a quiet moment:
 
 ```bash
-APP_ENV=staging php artisan migrate:rollback --step=1 --force   # break-glass: the guard only watches "production" and a local machine; take a backup first (section 12)
+php artisan migrate:rollback --step=1 --force   # undoes the last migration; a migration that dropped something cannot bring the data back, so take a backup first (section 12)
 ```
 
-## 14. Replacing the placeholder logo, icons and sounds
+Since Phase 14.1 production refuses the commands that empty a whole database (`migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`: `AppServiceProvider::configureDestructiveCommands`; no
+flag lifts that in production, on purpose). **`migrate:rollback` is deliberately not on that list**, so the command above works as it always did.
 
-`public/brand/*`, `public/favicon.*`, `public/apple-touch-icon.png` and `public/sounds/*.wav` are placeholders. Put the official files in place **with the same
+## 14. Replacing the placeholder sounds (and any brand file later)
+
+The official **brand files are in place**: `public/brand/*` (the five logo and icon SVGs, `lamma-app-icon.png`, and the 1200x630 `og-image.png`), `public/favicon.svg`, `public/favicon.ico` and
+`public/apple-touch-icon.png`. What is still a placeholder is the four sounds, `public/sounds/{podium,question-start,reveal,tick}.wav`. Put the official files in place **with the same
 file names**, commit, push, deploy. `lamma:doctor` stops warning when a file no longer matches its placeholder (the list of placeholder hashes is in
-`config/lamma.php`; you can delete a line there once its file is replaced). nginx caches `/brand` and `/sounds` for 30 days, so people who already visited may
-see the old logo for a while: it is not a bug.
+`config/lamma.php`; delete a line there once its file is replaced; when the list is empty the doctor row passes). nginx caches `/brand` and `/sounds` for 30 days, so people who already
+visited may see an old logo or sound for a while: it is not a bug. To swap a brand file later, replace it under the same name: it is not in the placeholder list any more, so the doctor will not notice.
 
 ## 15. Testing with phones on the live domain
 
@@ -423,8 +423,9 @@ Phase 9. Besides a nickname a player can take a selfie with the phone's front ca
 - **Deploy:** one new migration (`2026_11_09_090000_add_demo_rooms`: `rooms.is_demo`, `rooms.host_token_hash`, `room_players.is_bot`, the `demo_stats` table). Restart the queue workers and Reverb (the
   `deploy.sh` run does): there is a new job class and a new channel guard. No nginx change. Rooms and players from before the migration are real ones (`is_demo` and `is_bot` default to false).
 - **Environment:** `LAMMA_LANDING_FREE_LINE` (default true) shows or hides the line under the landing page's Host button that says hosting and playing are free. Nothing else is new.
-- **Replace `public/brand/og-image.png`** with the official 1200x630 picture (it is the placeholder drawn from our placeholder logo: its source is `docs/design/og-image-source.html`). It is the picture
-  WhatsApp, X, Facebook and Telegram show for a link to `/`, `/join` and `/demo`; `lamma:doctor` lists it among the placeholders. The 1200x630 size and under 300 KB keep chat apps happy.
+- **`public/brand/og-image.png` is the official 1200x630 picture** (87 KB). It is the picture WhatsApp, X, Facebook and Telegram show for a link to `/`, `/join` and `/demo`; keep it 1200x630 and under 300 KB
+  to keep chat apps happy (`ShareMetaTest` checks). Chat apps cache a link's picture for days: the Facebook Sharing Debugger and WhatsApp's own cache refresh when you paste the link again after a while.
+  `docs/design/og-image-source.html` no longer produces it (see the note at its top).
 - **The how-it-works clip is optional:** put `how-it-works.mp4` in a folder called `media` inside the site's `public` folder (and, if you like, `how-it-works.jpg` / `.png` / `.webp` as the poster and `how-it-works.en.vtt` / `how-it-works.ar.vtt` as
   captions) on the server and the landing page's **See how it works** opens it in a dialog. Files in that folder are not touched by a deploy (`git pull` leaves untracked files alone); commit them if
   you want them in the repository.
@@ -439,5 +440,5 @@ Phase 9. Besides a nickname a player can take a selfie with the phone's front ca
 - **New settings in `config/lamma.php`** (no environment variable; change them there if you must): `number_question_extra_seconds` (5), `reveal_seconds` (5), `reveal_seconds_long` (8), `demo.per_ip_per_hour` (30),
   `demo.per_cookie_per_hour` (5). `demo.rooms_per_ip_per_hour` is gone.
 - **The destructive-command guard is on in production** (and on a development machine unless `LAMMA_ALLOW_DESTRUCTIVE=true` is in its `.env`). Do **not** put that variable in the server's `.env`: it does nothing there, on purpose.
-  A rollback is the one-off command in section 13. `lamma:backup-local` is for a development machine; the server's backups are `deploy/backup.sh` (section 12).
+  `migrate:rollback` is not blocked (section 13). `lamma:backup-local` is for a development machine; the server's backups are `deploy/backup.sh` (section 12).
 - **Nothing else to do on the server.** The demo's bots no longer need the worker, but keep it running: it makes them answer on time and runs the game's own timers.

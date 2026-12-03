@@ -1,4 +1,4 @@
-{{-- Shell for the error and maintenance pages: cream page, logo, one rounded number tile with a sticker shadow, one line of copy and the
+{{-- Shell for the error and maintenance pages (Hum look): a paper page, the logo, one big rounded number tile with a card-stock edge, one line of copy and the
      buttons (the slot). It must render when the database, the session or the cache is down, so: no query, no Livewire, no Echo, no
      script at all. The page language is chosen by the errors::* view composer (App\Support\ErrorPage).
      tone: sun | coral | teal (the tile). bilingual: show Arabic and English together (the maintenance page, which is rendered once by
@@ -24,20 +24,21 @@
             {!! \App\Support\ErrorPage::assets() !!}
         @endif
     </head>
-    <body class="lamma min-h-dvh bg-cream font-sans text-navy antialiased">
-        <main class="relative flex min-h-dvh flex-col items-center justify-center gap-7 px-5 py-20 text-center">
+    <body class="lamma paper min-h-dvh bg-cream font-sans text-navy antialiased">
+        <main class="relative flex min-h-dvh flex-col items-center justify-center gap-8 px-5 py-24 text-center">
             @unless ($bilingual)
                 <x-lamma.language-switcher class="absolute end-5 top-5" />
             @endunless
 
-            <a href="{{ route('home') }}" class="absolute start-5 top-5"><x-lamma.logo :locale="$locale" /></a>
+            <a href="{{ route('home') }}" class="absolute start-5 top-5 inline-flex min-h-11 items-center"><x-lamma.logo :locale="$locale" size="sm" /></a>
 
+            {{-- The number tile: card stock (a 2px navy ring and a hard bottom edge), not a button, so it never lifts. --}}
             <div
                 @class([
-                    'flex size-[clamp(168px,44vw,232px)] -rotate-3 items-center justify-center rounded-panel border-3 border-navy font-display text-[clamp(64px,17vw,104px)] font-extrabold leading-none shadow-sticker-lg',
-                    'bg-sun' => $tone === 'sun',
-                    'bg-coral' => $tone === 'coral',
-                    'bg-teal' => $tone === 'teal',
+                    'card-stock pointer-events-none flex size-[clamp(168px,44vw,232px)] items-center justify-center rounded-panel! bg-[image:var(--grain)] font-display text-[clamp(64px,17vw,104px)] font-extrabold leading-none [--edge-rest:10px]',
+                    'bg-sun [--edge-color:var(--color-sun-deep)]' => $tone === 'sun',
+                    'bg-coral [--edge-color:var(--color-coral-700)]' => $tone === 'coral',
+                    'bg-teal [--edge-color:var(--color-teal-deep)]' => $tone === 'teal',
                 ])
                 dir="ltr" role="img" aria-label="{{ __('Error :code', ['code' => $code]) }}" data-test="error-code"
             >{{ $code }}</div>

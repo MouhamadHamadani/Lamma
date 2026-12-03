@@ -1,6 +1,10 @@
 /*
- * Lamma mail theme. Email clients have no CSS variables, so these are the design tokens (resources/css/lamma-theme.css) as plain values:
- * cream #FFF7EC, navy #1B1F4B, coral #FF5A5F, sun #FFC23C, teal #2EC4B6, ink-muted #4B4F75, ink-subtle #5B5F82, line #F0E3CF.
+ * Lamma mail theme (Phase 16A, the Hum look). Email clients have no CSS variables, so these are the design tokens (resources/css/lamma-theme.css) as plain values:
+ * cream #FFF7EC, card #FFFBF4, navy #1B1F4B, coral #FF5A5F, coral-700 #C2343A, sun #FFC23C, sun-deep #D9A01F, teal #2EC4B6, teal-deep #1F8F85,
+ * ink-muted #4B4F75, ink-subtle #5B5F82, edge #E4D2B4, rule-soft #EADBC3.
+ * The card is the web card (radius 24, no outline, a soft shadow); the button is the web control (radius 14, a 2px navy ring and a hard bottom edge), done with
+ * box-shadow, which a client that ignores it (Outlook) simply drops: the button is then a plain coral block. No grain or fibre images and no web fonts: the font
+ * stack is IBM Plex Sans Arabic if the reader has it, then system fonts. Weights: 400, 600, and 800 for headings only.
  * Text on the coral button is navy, never white. Nothing here sets a text-align: the layout carries dir="rtl" for Arabic and the
  * browser aligns text to the start by itself.
  */
@@ -54,14 +58,14 @@ h1 {
 h2 {
     color: #1B1F4B;
     font-size: 18px;
-    font-weight: bold;
+    font-weight: 600;
     margin-top: 0;
 }
 
 h3 {
     color: #1B1F4B;
     font-size: 16px;
-    font-weight: bold;
+    font-weight: 600;
     margin-top: 0;
 }
 
@@ -150,12 +154,12 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 570px;
-    background-color: #FFFFFF;
-    border-color: #1B1F4B;
+    background-color: #FFFBF4;
+    border-color: #E4D2B4;
     border-radius: 24px;
     border-style: solid;
-    border-width: 3px;
-    box-shadow: 4px 4px 0 #1B1F4B;
+    border-width: 1px;
+    box-shadow: 0 14px 30px -16px rgba(27, 31, 75, 0.35);
     margin: 0 auto;
     padding: 0;
     width: 570px;
@@ -168,7 +172,7 @@ img {
 /* Subcopy */
 
 .subcopy {
-    border-top: 2px solid #F0E3CF;
+    border-top: 1px solid #EADBC3;
     margin-top: 25px;
     padding-top: 25px;
 }
@@ -211,7 +215,7 @@ img {
 }
 
 .table th {
-    border-bottom: 2px solid #F0E3CF;
+    border-bottom: 1px solid #EADBC3;
     margin: 0;
     padding-bottom: 8px;
 }
@@ -242,12 +246,13 @@ img {
     float: unset;
 }
 
+/* The web control: a 2px navy ring and a 4px hard bottom edge (the ring is drawn outside the box here, because the padding is a border). */
 .button {
     -webkit-text-size-adjust: none;
-    border-radius: 16px;
+    border-radius: 14px;
     color: #1B1F4B;
     display: inline-block;
-    font-weight: 800;
+    font-weight: 600;
     overflow: hidden;
     text-decoration: none;
 }
@@ -259,7 +264,7 @@ img {
     border-left: 28px solid #FF5A5F;
     border-right: 28px solid #FF5A5F;
     border-top: 14px solid #FF5A5F;
-    box-shadow: 0 0 0 3px #1B1F4B;
+    box-shadow: 0 0 0 2px #1B1F4B, 0 6px 0 2px #C2343A;
     font-size: 17px;
 }
 
@@ -270,7 +275,7 @@ img {
     border-left: 28px solid #2EC4B6;
     border-right: 28px solid #2EC4B6;
     border-top: 14px solid #2EC4B6;
-    box-shadow: 0 0 0 3px #1B1F4B;
+    box-shadow: 0 0 0 2px #1B1F4B, 0 6px 0 2px #1F8F85;
 }
 
 .button-red,
@@ -280,7 +285,7 @@ img {
     border-left: 28px solid #FFC23C;
     border-right: 28px solid #FFC23C;
     border-top: 14px solid #FFC23C;
-    box-shadow: 0 0 0 3px #1B1F4B;
+    box-shadow: 0 0 0 2px #1B1F4B, 0 6px 0 2px #D9A01F;
 }
 
 /* Panels */

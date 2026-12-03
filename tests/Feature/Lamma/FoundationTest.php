@@ -46,14 +46,19 @@ it('loads the brand fonts and theme tokens', function () {
         ->toContain(':lang(ar) { letter-spacing: 0 !important; text-transform: none !important; }');
 });
 
-it('draws the focus ring as a 3px sun outline at 2px offset, with a navy ring for contrast on cream', function () {
+it('draws the focus ring as a 3px navy outline at 3px offset, sun inside a navy surface (Phase 16A)', function () {
     $css = file_get_contents(resource_path('css/app.css'));
 
     expect($css)->toContain('.lamma :focus-visible')
-        ->toContain('outline: 3px solid var(--color-sun)')
-        ->toContain('outline-offset: 2px')
-        ->toContain('0 0 0 2px var(--color-navy)')
-        ->toContain('var(--tw-shadow, 0 0 #0000)'); // keeps the sticker shadow
+        ->toContain('outline: 3px solid var(--color-navy)')
+        ->toContain('outline-offset: 3px')
+        ->toContain('outline-color: var(--color-sun)');
+});
+
+it('keeps the paper from scrolling sideways and never animates everything', function () {
+    $css = file_get_contents(resource_path('css/app.css')).file_get_contents(resource_path('css/lamma-theme.css'));
+
+    expect($css)->toContain('overflow-x: clip')->not->toContain('transition: all')->not->toContain('transition-property: all');
 });
 
 it('has reduced-motion fallbacks for every entrance animation in the components', function () {

@@ -114,12 +114,12 @@ describe('what a browser check found', function () {
     it('tags the English phone and card as English on the Arabic page, and the Arabic ones as Arabic on the English page', function () {
         $arabic = landingDom('ar');
         foreach (['Answer locked in', 'Which planet is known as the Red Planet?'] as $english) {
-            expect($arabic->query('//*[text()[contains(., "'.$english.'")]]/ancestor::*[@lang][1]/@lang')->item(0)->nodeValue)->toBe('en');
+            expect($arabic->query('//*[text()[contains(., "'.$english.'")]]/ancestor-or-self::*[@lang][1]/@lang')->item(0)->nodeValue)->toBe('en');
         }
 
         $english = landingDom('en');
         foreach (['اختر إجابتك', 'أي كوكب يُعرف بالكوكب الأحمر؟'] as $text) {
-            expect($english->query('//*[text()[contains(., "'.$text.'")]]/ancestor::*[@lang][1]/@lang')->item(0)->nodeValue)->toBe('ar');
+            expect($english->query('//*[text()[contains(., "'.$text.'")]]/ancestor-or-self::*[@lang][1]/@lang')->item(0)->nodeValue)->toBe('ar');
         }
     });
 
@@ -142,12 +142,14 @@ describe('what a browser check found', function () {
         expect($untagged)->toBe([]);
     });
 
-    it('separates a phone\'s name, its language and its timer, and says which language each phone is in', function () {
+    it('shows two phones, each in its own language and direction and named for it, whatever the page language is', function () {
         $html = $this->withSession(['locale' => 'ar'])->get('/')->assertOk()->getContent();
 
-        expect($html)->toContain('<span class="truncate">Sara</span><span class="rounded-md bg-tint-navy px-1.5 py-px text-[9px] text-navy">EN</span>')
-            ->and($html)->toContain('<span class="truncate">علي</span><span class="rounded-md bg-tint-navy px-1.5 py-px text-[9px] text-navy">ع</span>')
-            ->and($html)->toContain('lang="en" dir="ltr"')->and($html)->toContain('lang="ar" dir="rtl"');
+        expect($html)->toContain('lang="en" dir="ltr"')->and($html)->toContain('lang="ar" dir="rtl"')
+            ->and($html)->toContain(e("Ali's phone, in English"))->and($html)->toContain('هاتف سارة، بالعربية');
+
+        $english = $this->withSession(['locale' => 'en'])->get('/')->assertOk()->getContent();
+        expect($english)->toContain(e("Ali's phone, in English"))->and($english)->toContain('هاتف سارة، بالعربية');
     });
 
     it('has one labelled navigation in the header and one in the footer, and no copy of the phone menu until it is opened', function (string $locale, string $main, string $footer) {

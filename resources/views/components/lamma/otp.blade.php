@@ -1,4 +1,4 @@
-{{-- One-time code field: six digits, numeric keypad, one-time-code autofill, paste works (non-digits are dropped). Always left to right.
+{{-- One-time code field: six digits, numeric keypad, one-time-code autofill, paste works (non-digits are dropped). Always left to right. The wide letter-spacing spaces the digits of a code; it is not a tracked label.
      Bind it with wire:model or x-model like any input. --}}
 @props(['name' => 'code', 'label'])
 @php
@@ -14,8 +14,8 @@
         x-on:paste.prevent="$el.value = ($event.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); $el.dispatchEvent(new Event('input', { bubbles: true }))"
         @if ($error) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif
         {{ $attributes->except('id')->class([
-            'h-16 w-full rounded-input border-2 bg-white px-4 text-center font-display text-3xl font-extrabold tracking-[.5em] placeholder:text-line-strong',
-            'border-line' => ! $error,
+            'h-14 w-full rounded-input border-2 bg-card px-4 text-center font-display text-3xl font-extrabold tracking-[.5em] placeholder:text-ink-subtle',
+            'border-ink-muted' => ! $error,
             'border-coral-700' => $error,
         ]) }}
     >

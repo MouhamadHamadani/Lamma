@@ -74,7 +74,7 @@ function correctPosition(Room $room): int
 function logIn($page, User $user): void
 {
     $page->type('[name=email]', $user->email)->type('[name=password]', 'password')->click('[data-test=login-button]');
-    waitUntil($page, "location.pathname === '/me/games'", 15, 'the login to finish');
+    waitUntil($page, "location.pathname === '/me'", 15, 'the login to finish');
 }
 
 function joinRoom($page, string $code, string $nickname): void
@@ -196,6 +196,6 @@ it('plays a whole game, from the lobby to the podium', function () {
         $screen->assertNoJavaScriptErrors();
     }
 
-    // Maya's finished game is in her history.
-    $player->navigate('/me/games')->assertSee('Maya')->assertScript("document.querySelector('[data-test=total-played]').textContent.trim() === '1'");
+    // Maya's finished game is in her history (the Played tab: the default one is the games she hosted).
+    $player->navigate('/me/games?tab=played')->assertSee('Maya')->assertScript("document.querySelector('[data-test=total-played]').textContent.trim() === '1'");
 });

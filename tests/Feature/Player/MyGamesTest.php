@@ -17,9 +17,10 @@ beforeEach(function () {
     Queue::fake();
 });
 
-function myGames(User $user): Testable
+/** The page on its Played tab by default (the tab these tests were written for); Hosted is the page's own default since Phase 16A. */
+function myGames(User $user, string $tab = 'played'): Testable
 {
-    return Livewire::actingAs($user)->test(MyGames::class);
+    return Livewire::actingAs($user)->test(MyGames::class, ['tab' => $tab]);
 }
 
 describe('who can see it', function () {
@@ -116,7 +117,7 @@ describe('each game', function () {
 
         $page = myGames($user);
 
-        $page->assertSee('20 September 2026')->assertSee('Science · Geography')->assertSeeText('700 pts')->assertSee('Players: 3')->assertSeeHtml('data-rank="2"')->assertSeeHtml('aria-label="Your place: 2nd"');
+        $page->assertSee('20 September 2026')->assertSee('Science · Geography')->assertSeeText('700 pts')->assertSeeHtml('data-label="Players"')->assertSeeHtml('<bdi dir="ltr" data-test="players">3</bdi>')->assertSeeHtml('data-rank="2"')->assertSeeHtml('aria-label="Your place: 2nd"');
     });
 
     it('shows how many of the questions were answered correctly', function () {
@@ -222,5 +223,97 @@ describe('both languages', function () {
         savedGame($user, 700);
 
         myGames($user)->assertSeeHtml('dir="ltr" data-test="total-played"')->assertSeeHtml('data-test="score"><bdi dir="ltr">700</bdi>');
+    });
+});
+
+describe('the two tabs', function () {
+    it('opens on Hosted and says how to fill it when the user has hosted nothing', function () {
+        $user = User::factory()->create();
+
+        $page = Livewire::actingAs($user)->test(MyGames::class)->assertSet('tab', 'hosted');
+
+        $page->assertSeeHtml('data-test="empty-hosted"')->assertSee('No games hosted yet')->assertSeeHtml('href="'.route('me.home').'#quick-start-title"')
+            ->assertDontSeeHtml('data-test="totals"');
+    });
+
+    it('is two link tabs, the first selected by default, with the tab kept in the address', function () {
+        $user = User::factory()->create();
+
+        $hosted = $this->actingAs($user)->get('/me/games')->assertOk();
+        $hosted->assertSeeHtml('data-test="games-tabs"')->assertSeeHtml('href="'.route('me.games').'"')->assertSeeHtml('href="'.route('me.games', ['tab' => 'played']).'"')
+            ->assertSee('Hosted')->assertSee('Played')->assertSeeHtml('data-test="empty-hosted"')->assertDontSeeHtml('data-test="totals"');
+        expect(route('me.games', ['tab' => 'played'], absolute: false))->toBe('/me/games?tab=played');
+
+        $this->actingAs($user)->get('/me/games?tab=played')->assertOk()->assertSeeHtml('data-test="totals"')->assertSeeHtml('data-test="empty"')->assertDontSeeHtml('data-test="empty-hosted"');
+    });
+
+    it('falls back to Hosted for a tab it does not know', function () {
+        $this->actingAs(User::factory()->create())->get('/me/games?tab=nonsense')->assertOk()->assertSeeHtml('data-test="empty-hosted"');
+    });
+
+    it('lists the games hosted to the end, ten a page, newest first, with a Host again on each row', function () {
+        $user = User::factory()->create();
+        foreach (range(1, 12) as $n) {
+            finishedGame(['Ali' => 100 * $n], host: $user)->update(['finished_at' => now()->subDays(20 - $n), 'code' => sprintf('G%03d', $n)]);
+        }
+
+        $page = Livewire::actingAs($user)->test(MyGames::class);
+
+        expect(substr_count($page->html(), 'data-test="hosted-row"'))->toBe(10);
+        $page->assertSeeHtmlInOrder(['>G012<', '>G011<'])->assertSeeHtml('>G003<')->assertDontSeeHtml('>G002<')->assertSeeHtml('data-test="next-page"')->assertSeeHtml('data-test="host-again"');
+
+        $page->call('nextPage');
+        expect(substr_count($page->html(), 'data-test="hosted-row"'))->toBe(2);
+        $page->assertSeeHtml('>G002<')->assertSeeHtml('>G001<')->assertDontSeeHtml('>G012<');
+    });
+
+    it('does not show other hosts\' games, demos, or games that did not run to the end on the Hosted tab', function () {
+        $user = User::factory()->create();
+        finishedGame(['Ali' => 800], host: User::factory()->create())->update(['code' => 'THEM']);
+        finishedGame(['Ali' => 800], host: $user)->update(['code' => 'DEMO', 'is_demo' => true]);
+        $partway = finishedGame(['Ali' => 800], host: $user);
+        $partway->update(['code' => 'HALF']);
+        $partway->roomQuestions()->where('position', 2)->update(['revealed_at' => null]);
+
+        Livewire::actingAs($user)->test(MyGames::class)->assertSeeHtml('data-test="empty-hosted"')->assertDontSee('THEM')->assertDontSee('DEMO')->assertDontSee('HALF');
+    });
+
+    it('hosts a game again from the Hosted tab, and is off while a room is open', function () {
+        $user = User::factory()->create();
+        $old = finishedGame(['Ali' => 800], host: $user);
+
+        $page = Livewire::actingAs($user)->test(MyGames::class)->call('hostAgain', $old->id);
+        $new = Room::query()->where('host_id', $user->id)->where('id', '!=', $old->id)->sole();
+        $page->assertRedirect(route('host.lobby', $new->code));
+
+        // the new lobby is open now: a second one is refused, and the button says why
+        Livewire::actingAs($user)->test(MyGames::class)->assertSee('Close your open room to host a game again.')->call('hostAgain', $old->id)->assertHasErrors(['hostAgain']);
+        expect(Room::query()->active()->where('host_id', $user->id)->count())->toBe(1);
+    });
+
+    it('shows an error with Try again on either tab when the games cannot be read, and recovers', function () {
+        $user = User::factory()->create();
+        finishedGame(['Ali' => 800], host: $user);
+        savedGame($user, 500);
+        $broken = true;
+        Room::retrieved(function () use (&$broken) {
+            if ($broken) {
+                throw new RuntimeException('The database went away.');
+            }
+        });
+
+        foreach (['hosted', 'played'] as $tab) {
+            $broken = true;
+            $page = Livewire::actingAs($user)->test(MyGames::class, ['tab' => $tab])->assertSeeHtml('data-test="games-error"')->assertSee('Try again')->assertDontSeeHtml('data-test="hosted-row"');
+            $broken = false;
+            $page->call('$refresh')->assertDontSeeHtml('data-test="games-error"');
+        }
+    });
+
+    it('is in Arabic too, with both tabs named', function () {
+        $user = User::factory()->create(['preferred_locale' => 'ar']);
+        app()->setLocale('ar');
+
+        Livewire::actingAs($user)->test(MyGames::class)->assertSee('ألعابي')->assertSee('استضفتها')->assertSee('لعبتها')->assertSee('لم تستضف أي لعبة بعد');
     });
 });

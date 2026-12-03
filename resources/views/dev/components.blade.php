@@ -53,6 +53,7 @@
                         <x-lamma.room-code code="k7mp" size="chip">Room</x-lamma.room-code>
                     </div>
                     <x-lamma.room-code code="K7MP" />
+                    <x-lamma.room-code code="K7MPQ2" size="card" />
                 </div>
 
                 <div class="space-y-4">
@@ -397,6 +398,41 @@
                                 <x-lamma.button variant="danger" type="submit">{{ $ar ? 'حذف' : 'Delete' }}</x-lamma.button>
                             </form>
                         </x-lamma.dialog>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="font-display text-2xl font-bold">Card stock buttons (sizes sm 40 · md 56 · lg 64; quiet · danger · link) · section · table · empty, error and loading states</h3>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <x-lamma.button size="sm">{{ $ar ? 'أنشئ غرفة' : 'Create room' }}</x-lamma.button>
+                        <x-lamma.button size="sm" variant="quiet">{{ $ar ? 'تابع شاشة المضيف' : 'Resume host screen' }}</x-lamma.button>
+                        <x-lamma.button size="sm" variant="danger">{{ $ar ? 'إغلاق الغرفة' : 'Close room' }}</x-lamma.button>
+                        <x-lamma.button size="sm" variant="link">{{ $ar ? 'المزيد من الخيارات' : 'More options' }}</x-lamma.button>
+                        <x-lamma.button size="sm" disabled>{{ $ar ? 'أنشئ غرفة' : 'Create room' }}</x-lamma.button>
+                    </div>
+                    <div class="grid gap-10 lg:grid-cols-2">
+                        <x-lamma.section :title="$ar ? 'ألعاب استضفتها' : 'Games you hosted'" :id="'demo-section-'.$loc">
+                            <x-slot:action>
+                                <x-lamma.button size="sm" variant="link">{{ $ar ? 'عرض الكل' : 'See all' }}</x-lamma.button>
+                            </x-slot:action>
+                            <x-lamma.table :columns="[$ar ? 'التاريخ' : 'Date', $ar ? 'الرمز' : 'Room code', $ar ? 'الفائز' : 'Winner']" :actions="$ar ? 'إجراءات' : 'Actions'" :caption="$ar ? 'ألعاب استضفتها' : 'Games you hosted'">
+                                <tr>
+                                    <td data-label="{{ $ar ? 'التاريخ' : 'Date' }}">12 Sep 2026</td>
+                                    <td data-label="{{ $ar ? 'الرمز' : 'Room code' }}"><bdi dir="ltr" class="font-semibold">K7MP</bdi></td>
+                                    <td data-label="{{ $ar ? 'الفائز' : 'Winner' }}">{{ $ar ? 'سارة' : 'Sara' }}</td>
+                                    <td class="act"><x-lamma.button size="sm" variant="quiet">{{ $ar ? 'استضف مجددًا' : 'Host again' }}</x-lamma.button></td>
+                                </tr>
+                                <x-lamma.skeleton-rows :rows="2" :cols="4" />
+                            </x-lamma.table>
+                        </x-lamma.section>
+
+                        <div class="grid content-start gap-6">
+                            <x-lamma.empty-state :title="$ar ? 'لا توجد ألعاب بعد' : 'No games hosted yet'" :text="$ar ? 'الألعاب التي تستضيفها حتى النهاية تظهر هنا.' : 'Games you host to the end show up here.'">
+                                <x-lamma.button size="sm" variant="quiet">{{ $ar ? 'ابدأ لعبة جديدة' : 'Start a new game' }}</x-lamma.button>
+                            </x-lamma.empty-state>
+                            <x-lamma.error-state />
+                            <div class="grid gap-3" aria-hidden="true"><x-lamma.skeleton-rows :rows="2" :table="false" /></div>
+                        </div>
                     </div>
                 </div>
 

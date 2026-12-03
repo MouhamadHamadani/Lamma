@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './lamma-theme.css';
+@import './landing.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -112,18 +113,16 @@
     --slide-dir: -1;
 }
 
-/* Focus ring (HANDOFF §8): 3px sun outline, 2px offset. Sun on cream is only ~1.5:1, so the offset gap is filled with a 2px navy
-   ring (box-shadow, keeping the sticker shadow) to give the ring contrast on light surfaces; on navy the sun outline carries it.
-   Unlayered on purpose: it must beat the shadow-* utilities. */
+/* Focus ring (Phase 16A, replaces HANDOFF §8's sun ring): 3px solid navy, 3px offset, keyboard focus only (:focus-visible). Navy is 14:1 on paper, so no
+   second ring is needed; inside a navy surface (a navy panel, the host's dark screens, anything marked data-on-dark) the ring is sun, where navy would vanish.
+   Unlayered on purpose: it must beat the utilities. */
 .lamma :focus-visible {
-    outline: 3px solid var(--color-sun);
-    outline-offset: 2px;
-    box-shadow:
-        var(--tw-inset-shadow, 0 0 #0000),
-        var(--tw-inset-ring-shadow, 0 0 #0000),
-        var(--tw-ring-offset-shadow, 0 0 #0000),
-        0 0 0 2px var(--color-navy),
-        var(--tw-shadow, 0 0 #0000);
+    outline: 3px solid var(--color-navy);
+    outline-offset: 3px;
+}
+
+.lamma :is(.bg-navy, .bg-navy-900, [data-on-dark]) :focus-visible {
+    outline-color: var(--color-sun);
 }
 
 /* A laptop-width screen that is not tall (1280x720 and similar): the create-room screen tightens up to fit without scrolling. */
@@ -133,8 +132,136 @@
     display: none !important;
 }
 
-/* Reduced motion (HANDOFF section 7): the press feedback stops sliding; the shadow still shrinks, so it still reads as pressed. */
+/* Page-level guards (Phase 16A): a torn edge, a texture or a wide table must never scroll the page sideways. */
+html,
+body {
+    overflow-x: clip;
+}
+
+/* A data table (<x-lamma.table>): horizontal rules only, sentence-case heads in the body face (no tracking, no capitals), no zebra.
+   Under 40rem each row restacks into a labelled block: every <td> carries data-label (the column head) and the head row is hidden from the eye, not from a screen reader. */
+.lamma-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+}
+
+.lamma-table th {
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+    border-block-end: 2px solid var(--color-navy);
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: start;
+    white-space: nowrap;
+}
+
+.lamma-table td {
+    padding-block: 0.875rem;
+    padding-inline: 0.75rem;
+    border-block-end: 1px solid var(--color-rule-soft);
+    vertical-align: middle;
+}
+
+.lamma-table tbody tr:hover {
+    background-color: var(--color-paper-2);
+}
+
+.lamma-table .act {
+    text-align: end;
+    white-space: nowrap;
+}
+
+@media (max-width: 39.999rem) {
+    .lamma-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .lamma-table,
+    .lamma-table tbody,
+    .lamma-table tr,
+    .lamma-table td {
+        display: block;
+    }
+
+    .lamma-table tr {
+        padding-block: 0.75rem;
+        border-block-end: 1px solid var(--color-rule-soft);
+    }
+
+    .lamma-table td {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 0.25rem;
+        padding-inline: 0;
+        border: 0;
+        text-align: end;
+    }
+
+    .lamma-table td::before {
+        content: attr(data-label);
+        flex: none;
+        color: var(--color-ink-muted);
+        font-size: 0.875rem;
+        text-align: start;
+    }
+
+    .lamma-table td.act {
+        justify-content: flex-end;
+        padding-block-start: 0.5rem;
+    }
+
+    .lamma-table td.act::before {
+        content: none;
+    }
+}
+
+/* Loading state (<x-lamma.skeleton-rows>): bars in the shape of what will arrive, a slow opacity pulse (opacity only). */
+.lamma-skeleton i {
+    display: block;
+    height: 0.875rem;
+    border-radius: 999px;
+    background-color: var(--color-paper-3);
+    animation: lamma-pulse 1.4s ease-in-out infinite;
+}
+
+.lamma-skeleton td {
+    padding-block: 1rem;
+    padding-inline: 0.75rem;
+    border-block-end: 1px solid var(--color-rule-soft);
+}
+
+.lamma-skeleton td:first-child i {
+    width: 5rem;
+}
+
+@keyframes lamma-pulse {
+    50% { opacity: 0.45; }
+}
+
+@media (max-width: 39.999rem) {
+    .lamma-skeleton td { display: block; padding-block: 0.25rem; padding-inline: 0; border: 0; }
+}
+
+/* Reduced motion (HANDOFF section 7): the press feedback stops sliding; the shadow still shrinks, so it still reads as pressed.
+   Card stock (Phase 16A): no lift, no press, no transition; the skeleton stops pulsing. */
 @media (prefers-reduced-motion: reduce) {
     .sticker-press { transition: none; }
     .sticker-press:active { transform: none; }
+
+    .card-stock,
+    .card-stock:hover,
+    .card-stock:active {
+        transition: none;
+        translate: none;
+    }
+
+    .lamma-skeleton i { animation: none; }
 }

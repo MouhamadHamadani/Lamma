@@ -32,6 +32,7 @@ dataset('public pages', [
 ]);
 
 dataset('account pages', [
+    'dashboard' => '/me',
     'my games' => '/me/games',
     'settings: profile' => '/settings/profile',
     'settings: security' => '/settings/security',

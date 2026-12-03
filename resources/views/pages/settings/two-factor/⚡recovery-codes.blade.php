@@ -49,7 +49,7 @@ new class extends Component {
     <x-lamma.card :sticker="false" :title="__('2FA recovery codes')" :description="__('Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.')">
         <div class="flex flex-wrap gap-3">
             <x-lamma.button
-                variant="outline" icon="eye"
+                variant="quiet" size="sm" icon="eye"
                 x-on:click="showRecoveryCodes = ! showRecoveryCodes"
                 x-bind:aria-expanded="showRecoveryCodes" aria-expanded="false" aria-controls="recovery-codes-section"
             >
@@ -58,7 +58,7 @@ new class extends Component {
             </x-lamma.button>
 
             @if (filled($recoveryCodes))
-                <x-lamma.button variant="outline" icon="refresh" wire:click="regenerateRecoveryCodes" x-show="showRecoveryCodes" x-cloak>
+                <x-lamma.button variant="quiet" size="sm" icon="refresh" wire:click="regenerateRecoveryCodes" x-show="showRecoveryCodes" x-cloak>
                     {{ __('Regenerate codes') }}
                 </x-lamma.button>
             @endif

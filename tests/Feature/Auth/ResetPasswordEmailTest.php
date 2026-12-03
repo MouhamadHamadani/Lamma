@@ -97,6 +97,20 @@ describe('the password reset email', function () {
         expect(preg_match('/class="button button-primary"[^>]*style="[^"]*color: #1B1F4B/', $html))->toBe(1);
     });
 
+    it('has the Hum look, inline-safe: a card with no outline, the control ring and edge, no images of paper and no web fonts (Phase 16A)', function () {
+        $user = User::factory()->create(['preferred_locale' => 'en']);
+
+        requestReset($user);
+        $html = sentMail()->getHtmlBody();
+
+        expect($html)->toContain('#FFFBF4')                                          // the card
+            ->toContain('border-radius: 14px')                                       // the control's radius
+            ->toContain('box-shadow: 0 0 0 2px #1B1F4B, 0 6px 0 2px #C2343A')        // its ring and its hard edge
+            ->not->toContain('4px 4px 0')                                            // no sticker shadow
+            ->not->toContain('data:image')->not->toContain('url(')                   // no grain or fibre
+            ->not->toContain('@font-face')->not->toContain('fonts.googleapis');
+    });
+
     it('is only for people who have an account, and says nothing different when there is none', function () {
         $this->post(route('password.email'), ['email' => 'nobody@example.com']);
 
