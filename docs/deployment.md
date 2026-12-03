@@ -297,12 +297,13 @@ php artisan migrate:rollback --step=1 --force   # undoes the last migration; a m
 Since Phase 14.1 production refuses the commands that empty a whole database (`migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe`: `AppServiceProvider::configureDestructiveCommands`; no
 flag lifts that in production, on purpose). **`migrate:rollback` is deliberately not on that list**, so the command above works as it always did.
 
-## 14. Replacing the placeholder logo, icons and sounds
+## 14. Replacing the placeholder sounds (and any brand file later)
 
-`public/brand/*`, `public/favicon.*`, `public/apple-touch-icon.png` and `public/sounds/*.wav` are placeholders. Put the official files in place **with the same
+The official **brand files are in place**: `public/brand/*` (the five logo and icon SVGs, `lamma-app-icon.png`, and the 1200x630 `og-image.png`), `public/favicon.svg`, `public/favicon.ico` and
+`public/apple-touch-icon.png`. What is still a placeholder is the four sounds, `public/sounds/{podium,question-start,reveal,tick}.wav`. Put the official files in place **with the same
 file names**, commit, push, deploy. `lamma:doctor` stops warning when a file no longer matches its placeholder (the list of placeholder hashes is in
-`config/lamma.php`; you can delete a line there once its file is replaced). nginx caches `/brand` and `/sounds` for 30 days, so people who already visited may
-see the old logo for a while: it is not a bug.
+`config/lamma.php`; delete a line there once its file is replaced; when the list is empty the doctor row passes). nginx caches `/brand` and `/sounds` for 30 days, so people who already
+visited may see an old logo or sound for a while: it is not a bug. To swap a brand file later, replace it under the same name: it is not in the placeholder list any more, so the doctor will not notice.
 
 ## 15. Testing with phones on the live domain
 
@@ -422,8 +423,9 @@ Phase 9. Besides a nickname a player can take a selfie with the phone's front ca
 - **Deploy:** one new migration (`2026_11_09_090000_add_demo_rooms`: `rooms.is_demo`, `rooms.host_token_hash`, `room_players.is_bot`, the `demo_stats` table). Restart the queue workers and Reverb (the
   `deploy.sh` run does): there is a new job class and a new channel guard. No nginx change. Rooms and players from before the migration are real ones (`is_demo` and `is_bot` default to false).
 - **Environment:** `LAMMA_LANDING_FREE_LINE` (default true) shows or hides the line under the landing page's Host button that says hosting and playing are free. Nothing else is new.
-- **Replace `public/brand/og-image.png`** with the official 1200x630 picture (it is the placeholder drawn from our placeholder logo: its source is `docs/design/og-image-source.html`). It is the picture
-  WhatsApp, X, Facebook and Telegram show for a link to `/`, `/join` and `/demo`; `lamma:doctor` lists it among the placeholders. The 1200x630 size and under 300 KB keep chat apps happy.
+- **`public/brand/og-image.png` is the official 1200x630 picture** (87 KB). It is the picture WhatsApp, X, Facebook and Telegram show for a link to `/`, `/join` and `/demo`; keep it 1200x630 and under 300 KB
+  to keep chat apps happy (`ShareMetaTest` checks). Chat apps cache a link's picture for days: the Facebook Sharing Debugger and WhatsApp's own cache refresh when you paste the link again after a while.
+  `docs/design/og-image-source.html` no longer produces it (see the note at its top).
 - **The how-it-works clip is optional:** put `how-it-works.mp4` in a folder called `media` inside the site's `public` folder (and, if you like, `how-it-works.jpg` / `.png` / `.webp` as the poster and `how-it-works.en.vtt` / `how-it-works.ar.vtt` as
   captions) on the server and the landing page's **See how it works** opens it in a dialog. Files in that folder are not touched by a deploy (`git pull` leaves untracked files alone); commit them if
   you want them in the repository.

@@ -76,8 +76,7 @@ describe('the picture', function () {
         expect($width)->toBe(1200)->and($height)->toBe(630)->and($type)->toBe(IMAGETYPE_PNG)->and(filesize(public_path('brand/og-image.png')))->toBeLessThan(300 * 1024);
     });
 
-    it('is a placeholder until the official one replaces it, and lamma:doctor says so', function () {
-        expect(config('lamma.placeholders'))->toHaveKey('brand/og-image.png')->and(BrandFiles::stillPlaceholders())->toContain('brand/og-image.png')
-            ->and(file_exists(base_path('docs/design/og-image-source.html')))->toBeTrue();
+    it('is the official picture: not a placeholder any more, so lamma:doctor has nothing to say about it', function () {
+        expect(config('lamma.placeholders'))->not->toHaveKey('brand/og-image.png')->and(BrandFiles::stillPlaceholders())->not->toContain('brand/og-image.png');
     });
 });

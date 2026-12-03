@@ -132,17 +132,27 @@ describe('lamma:doctor', function () {
         [$code, $rows] = doctor();
 
         expect($code)->toBe(0)->and($rows['Official brand and sound files'][0])->toBe('WARN')
-            ->and($rows['Official brand and sound files'][1])->toContain('15 file(s) are still the placeholders')->toContain('brand/lamma-icon.svg')->toContain('brand/og-image.png')->toContain('sounds/tick.wav');
+            ->and($rows['Official brand and sound files'][1])->toContain('4 file(s) are still the placeholders')->toContain('sounds/podium.wav')->toContain('sounds/question-start.wav')
+            ->toContain('sounds/reveal.wav')->toContain('sounds/tick.wav')->not->toContain('brand/')->not->toContain('favicon')->not->toContain('apple-touch-icon');
         fclose($socket);
     });
 
     it('stops warning about a file once the official one is in place', function () {
         $socket = goodProduction(official: false);
-        file_put_contents(public_path('brand/lamma-icon.svg'), '<svg>official</svg>');
+        file_put_contents(public_path('sounds/tick.wav'), 'the official tick');
 
         [, $rows] = doctor();
 
-        expect($rows['Official brand and sound files'][1])->toContain('14 file(s)')->not->toContain('brand/lamma-icon.svg');
+        expect($rows['Official brand and sound files'][1])->toContain('3 file(s)')->not->toContain('sounds/tick.wav');
+        fclose($socket);
+    });
+
+    it('passes the brand and sound row once all four sounds are the official ones', function () {
+        $socket = goodProduction();   // every placeholder path holds an "official" file
+
+        [, $rows] = doctor();
+
+        expect($rows['Official brand and sound files'][0])->toBe('PASS');
         fclose($socket);
     });
 
